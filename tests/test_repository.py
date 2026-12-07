@@ -52,3 +52,13 @@ def test_cli_help_does_not_require_credentials():
     result = subprocess.run([sys.executable, '-m', 'cpatreaper.cli', '--help'], capture_output=True, text=True, check=True)
     assert 'baseline-submit' in result.stdout
     assert 'doctor' in result.stdout
+
+
+def test_ci_preflight_detects_broken_required_gate():
+    import importlib.util
+    specification = importlib.util.spec_from_file_location('ci_preflight', ROOT / 'scripts/ci_preflight.py')
+    assert specification is not None and specification.loader is not None
+    module = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(module)
+    assert module.validate() == []
+    assert 'on' in yaml.load((ROOT / '.github/workflows/ci.yml').read_text(), Loader=module.GithubActionsLoader)
