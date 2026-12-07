@@ -1,0 +1,2 @@
+-r requirements-runtime.txt
+psycopg[binary]==3.3.9

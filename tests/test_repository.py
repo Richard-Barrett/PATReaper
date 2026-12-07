@@ -1,0 +1,54 @@
+"""Offline contracts for distribution, pre-commit and CI configuration."""
+import ast
+from pathlib import Path
+import re
+import subprocess
+import sys
+import yaml
+ROOT = Path(__file__).resolve().parents[1]
+
+def test_every_external_action_is_immutable():
+    for file in (ROOT / '.github/workflows').glob('*.yml'):
+        text = file.read_text()
+        assert 'pull_request_target:' not in text
+        for action in re.findall('^\\s*(?:- )?uses:\\s*([^\\s#]+)', text, re.M):
+            assert action.startswith('./') or re.fullmatch('[\\w./-]+@[a-f0-9]{40}', action)
+        assert 'persist-credentials: false' in text
+
+def test_precommit_and_prepush_have_enforced_hooks():
+    config = yaml.safe_load((ROOT / '.pre-commit-config.yaml').read_text())
+    assert set(config['default_install_hook_types']) == {'pre-commit', 'pre-push'}
+    hooks = {hook['id'] for repository in config['repos'] for hook in repository['hooks']}
+    assert {'repository-safety', 'ruff', 'core-typecheck', 'safety-tests', 'bandit'} <= hooks
+
+def test_live_probe_never_invokes_mutation():
+    tree = ast.parse((ROOT / 'scripts/enterprise_smoke.py').read_text())
+    attributes = {node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute)}
+    assert 'inventory' in attributes
+    assert not attributes & {'revoke', 'submit_baseline'}
+    assert 'document["mutations_enabled"] = False' in (ROOT / 'scripts/enterprise_smoke.py').read_text()
+
+def test_postgres_job_cannot_silently_skip():
+    workflow = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text())
+    assert workflow['jobs']['postgres']['env']['CPATREAPER_REQUIRE_POSTGRES_TESTS'] == '1'
+    assert 'postgres' in workflow['jobs']['required']['needs']
+    assert 'security' in workflow['jobs']['required']['needs']
+    assert workflow['permissions'] == {'contents': 'read'}
+
+def test_publisher_never_uses_public_or_force_push():
+    source = (ROOT / 'scripts/publish_repository.py').read_text()
+    tree = ast.parse(source)
+    strings = [item.value for item in ast.walk(tree) if isinstance(item, ast.Constant) and isinstance(item.value, str)]
+    assert '--private' in strings
+    assert not {'--public', '--force', '-f'} & set(strings)
+
+def test_release_requires_full_ci_and_review_environment():
+    release = yaml.safe_load((ROOT / '.github/workflows/release.yml').read_text())
+    assert release['jobs']['validate']['uses'] == './.github/workflows/ci.yml'
+    assert release['jobs']['publish']['needs'] == 'validate'
+    assert release['jobs']['publish']['environment'] == 'release'
+
+def test_cli_help_does_not_require_credentials():
+    result = subprocess.run([sys.executable, '-m', 'cpatreaper.cli', '--help'], capture_output=True, text=True, check=True)
+    assert 'baseline-submit' in result.stdout
+    assert 'doctor' in result.stdout

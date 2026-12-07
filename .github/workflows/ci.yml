@@ -1,0 +1,189 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    shell: bash
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
+      - run: python -m pip install -c constraints.txt -e '.[dev]'
+      - run: python -m pre_commit run --all-files --show-diff-on-failure
+      - run: python -m mypy --follow-imports=silent src/cpatreaper/domain.py src/cpatreaper/config.py src/cpatreaper/security.py
+      - name: Validate workflow syntax and shell scripts
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+          "$(go env GOPATH)/bin/actionlint" -color
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: constraints.txt
+      - run: python -m pip install -c constraints.txt -e '.[dev]'
+      - run: python -m pytest -m 'not integration and not live' --timeout=60 --cov=cpatreaper --cov-fail-under=85 --cov-report=xml --cov-report=term-missing --junitxml=test-results.xml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4; not supported by GHES
+        if: always() && github.server_url == 'https://github.com'
+        with:
+          name: tests-python-${{ matrix.python }}
+          path: |
+            test-results.xml
+            coverage.xml
+          retention-days: 14
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: cpatreaper
+          POSTGRES_DB: cpatreaper_test
+          POSTGRES_PASSWORD: isolated-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cpatreaper -d cpatreaper_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      CPATREAPER_TEST_DATABASE_URL: postgresql+psycopg://cpatreaper:isolated-ci-only@localhost:5432/cpatreaper_test
+      CPATREAPER_REQUIRE_POSTGRES_TESTS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c constraints.txt -e '.[dev,postgres]'
+      - run: python -m pytest -m integration --timeout=60 --junitxml=postgres-results.xml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && github.server_url == 'https://github.com'
+        with:
+          name: postgres-integration
+          path: postgres-results.xml
+          retention-days: 14
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install 'build>=1.2,<2'
+      - run: python -m build
+      - name: Install the built wheel, not the source tree
+        run: |
+          python -m venv smoke-venv
+          smoke-venv/bin/python -m pip install -c constraints.txt dist/*.whl
+          smoke-venv/bin/python scripts/smoke.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.server_url == 'https://github.com'
+        with:
+          name: python-distributions
+          path: dist/*
+          retention-days: 14
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          load: true
+          push: false
+          tags: cpatreaper:ci
+      - name: Nonroot package and HTTP smoke test in the image
+        run: |
+          docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --entrypoint python cpatreaper:ci /opt/cpatreaper-smoke.py
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+      - name: Prepare and test complete Compose stack
+        run: |
+          python -m pip install -c constraints.txt -e .
+          python scripts/prepare_compose.py
+          docker compose --env-file .local/compose.env up --build -d
+          python scripts/compose_smoke.py
+      - name: Compose diagnostic logs
+        if: failure()
+        run: docker compose --env-file .local/compose.env logs --no-color --tail=100 api worker migrate seed
+      - name: Remove disposable test stack
+        if: always()
+        run: docker compose --env-file .local/compose.env down -v --remove-orphans
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -c constraints.txt -e '.[dev,postgres]'
+      - run: python -m bandit -r src/cpatreaper -c pyproject.toml -ll
+      - name: Audit actual resolved runtime dependencies
+        run: python -m pip_audit -r requirements-postgres.txt --progress-spinner off
+      - name: Scan full repository history for secrets
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.24.3
+          "$(go env GOPATH)/bin/gitleaks" git --redact --exit-code 1 .
+  required:
+    if: always()
+    needs: [quality, tests, postgres, package, container, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Fail if any required job failed or was skipped
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python - <<'PY'
+          import json, os
+          results = json.loads(os.environ['RESULTS'])
+          failures = {name: value['result'] for name, value in results.items() if value['result'] != 'success'}
+          if failures:
+              raise SystemExit(str(failures))
+          print('All required CI jobs passed.')
+          PY

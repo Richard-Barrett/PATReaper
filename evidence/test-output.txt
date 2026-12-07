@@ -1,0 +1,33 @@
+sssss................................................................... [ 44%]
+........................................................................ [ 89%]
+.................                                                        [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.5-final-0 ________________
+
+Name                              Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------------
+src/cpatreaper/__init__.py            1      0      0      0   100%
+src/cpatreaper/api.py               219     17     34      4    92%   47, 76, 151, 176-177, 191-192, 224-226, 264-265, 270, 273, 289-290, 292
+src/cpatreaper/cli.py               115      2     36      2    97%   92, 117
+src/cpatreaper/config.py            119     12     32      9    83%   100, 102, 107, 109, 113-116, 120, 137, 140, 142
+src/cpatreaper/demo.py               49      0      4      0   100%
+src/cpatreaper/domain.py            165      2     54      3    98%   124->121, 216, 219
+src/cpatreaper/engine.py            161     23     74     13    80%   26-30, 60, 78, 122, 134, 136, 138-145, 150, 154, 174, 184, 190, 204
+src/cpatreaper/github.py            198     18     78     10    90%   28-29, 78-79, 81, 86-88, 101, 127-128, 137, 154, 189, 210, 215, 218, 230
+src/cpatreaper/notifications.py      61      1     16      0    99%   75
+src/cpatreaper/release.py            43      3     20      3    90%   21, 24, 48
+src/cpatreaper/schema.py             12      0      0      0   100%
+src/cpatreaper/security.py           98      2     40      3    96%   65, 82, 118->120
+src/cpatreaper/store.py             221     16     50      7    91%   32, 33->exit, 35, 70-71, 83-92, 137->139, 140, 249-250
+src/cpatreaper/worker.py             52      4     12      3    89%   50, 61, 64-65
+-----------------------------------------------------------------------------
+TOTAL                              1514    100    450     57    91%
+Coverage JSON written to file evidence/coverage.json
+Required test coverage of 85.0% reached. Total coverage: 91.19%
+=========================== short test summary info ============================
+SKIPPED [1] tests/integration/test_postgres.py:35: Set CPATREAPER_TEST_DATABASE_URL to a disposable PostgreSQL database
+SKIPPED [1] tests/integration/test_postgres.py:41: Set CPATREAPER_TEST_DATABASE_URL to a disposable PostgreSQL database
+SKIPPED [1] tests/integration/test_postgres.py:49: Set CPATREAPER_TEST_DATABASE_URL to a disposable PostgreSQL database
+SKIPPED [1] tests/integration/test_postgres.py:56: Set CPATREAPER_TEST_DATABASE_URL to a disposable PostgreSQL database
+SKIPPED [1] tests/integration/test_postgres.py:71: Set CPATREAPER_TEST_DATABASE_URL to a disposable PostgreSQL database
+156 passed, 5 skipped in 15.96s

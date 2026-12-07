@@ -1,0 +1,8 @@
+# REQUIRED ADMIN SETUP: replace with real authorized organization teams.
+# Do not uncomment example names unless those teams actually exist and have access.
+# * @YOUR-ORG/platform-engineering
+# /src/cpatreaper/security.py @YOUR-ORG/cyber @YOUR-ORG/platform-engineering
+# /src/cpatreaper/engine.py @YOUR-ORG/cyber @YOUR-ORG/platform-engineering
+# /src/cpatreaper/github.py @YOUR-ORG/cyber @YOUR-ORG/platform-engineering
+# /.github/ @YOUR-ORG/cyber @YOUR-ORG/platform-engineering
+# /config/ @YOUR-ORG/cyber @YOUR-ORG/platform-engineering

@@ -1,0 +1,30 @@
+{
+  "kind": "cpatreaper-policy",
+  "version": 1,
+  "target": "0000000000000000000000000000000000000000000000000000000000000000",
+  "requested_by": "REPLACE-REQUESTER",
+  "starts_at": "2026-12-05T00:00:00Z",
+  "ends_at": "2026-12-12T00:00:00Z",
+  "migration_go_live": "2026-12-05T00:00:00Z",
+  "migration_end": "2026-12-12T00:00:00Z",
+  "exceptions": [
+    {
+      "id": "example-migration",
+      "owner_id": 123456,
+      "organization": "REPLACE-ORG",
+      "token_id": 987654,
+      "user_wide": false,
+      "max_tokens": 1,
+      "scopes": [
+        "repo",
+        "read:org",
+        "workflow"
+      ],
+      "purpose": "migration",
+      "starts_at": "2026-12-05T00:00:00Z",
+      "ends_at": "2026-12-12T00:00:00Z",
+      "ticket": "REPLACE-APPROVED-CHANGE",
+      "accountable_owner": "REPLACE-NAMED-REVOCATION-OWNER"
+    }
+  ]
+}

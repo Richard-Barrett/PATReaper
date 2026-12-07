@@ -1,0 +1,132 @@
+# PATReaper
+
+**Version 0.2.0 - installable application; dry-run by default.**
+
+CPATReaper inventories classic personal access token (PAT) access, compares immutable owner/token identities with independently signed Cyber and Platform exceptions, and removes unauthorized access using the supported GitHub API. A durable worker verifies outcomes and sends audit/notification events. The control API provides OIDC-authenticated operations; it is not a self-service token issuer.
+
+**No live enterprise has been changed by this delivery.** The application, repository, tests and workflow definitions are supplied; remote repository creation, App registration, hosted CI, container deployment and Lilly production acceptance are not represented as completed. See [validation evidence](evidence/TEST-REPORT.md) and [scope limitations](docs/LIMITATIONS.md).
+
+## What is actually supported?
+
+| Mode | Authentication | Inventory and action | Boundary |
+| --- | --- | --- | --- |
+| `demo` | Disposable local identities | Offline fixture and simulated removal | Safe for first use; makes no GitHub requests |
+| `cloud_saml` | GitHub App JWT and per-organization installation token | List SAML credential authorizations; remove an unauthorized classic token's organization authorization | Removes that organization's SSO access, **not the global PAT**. Not a complete enterprise-only/non-SSO token inventory |
+| `ghes` | Explicit site-admin classic PAT | GHES `/admin/tokens` inventory and individual token deletion | The documented site-admin APIs do **not** accept GitHub App credentials; needs a separately approved administrative credential |
+
+The enterprise-wide asynchronous EMU destruction API is deliberately **not enabled**: this release has no proven complete EMU discovery/completion adapter. Installing an App does not remove GitHub platform limitations. Confirm your deployed version/account model using `doctor` in a sandbox. Primary references are in [SOURCES](docs/SOURCES.md).
+
+## Start with the offline laboratory
+
+Python 3.12 or 3.13 on Linux/macOS; use WSL2 or the Linux container on Windows. From the repository root:
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -c constraints.txt -e '.[dev,postgres]'
+python -m pre_commit install --install-hooks
+
+cpatreaper demo-init --directory .local
+cpatreaper --config .local/config.json scan
+python -m pytest -m 'not integration and not live' --cov=cpatreaper
+python scripts/smoke.py
+```
+
+The lab creates a new directory with disposable keys, a signed policy, two synthetic tokens and a SQLite database. One token is approved and one is not. The scan above records a decision but performs **zero revocations**. `demo-init` refuses to overwrite an existing directory. Lab approvals expire after one day; create a fresh lab or explicitly renew/re-sign its policy.
+
+Run the API and worker in separate terminals with the environment activated:
+
+```sh
+export CPATREAPER_CONFIG=.local/config.json
+python -m uvicorn cpatreaper.api:create_app --factory --host 127.0.0.1 --port 8080 --no-access-log
+# Separate terminal:
+cpatreaper --config .local/config.json worker
+```
+
+Open `http://127.0.0.1:8080` for the operational landing page. The authenticated API exposes status, runs, jobs, actions, policy import, baseline submission and pause controls. The lab API key is in `.local/api-key`; never use it as a production identity. Example status request without printing the secret:
+
+```sh
+python - <<'PY'
+from pathlib import Path
+import httpx
+key = Path('.local/api-key').read_text().strip()
+response = httpx.get('http://127.0.0.1:8080/v1/status', headers={'Authorization': 'Bearer ' + key})
+response.raise_for_status()
+print(response.json())
+PY
+```
+
+A successful dry run can make `ready` true, but **only a successful enabled enforcement run can make `enforcement_healthy` true**. Monitor the latter for a production enforcement control.
+
+## Containerized PostgreSQL laboratory
+
+Docker Engine with Compose v2 is required. This stack is offline simulation, not a connection to your enterprise:
+
+```sh
+python scripts/prepare_compose.py
+docker compose --env-file .local/compose.env up --build -d
+python scripts/compose_smoke.py
+docker compose --env-file .local/compose.env logs -f api worker
+```
+
+The stack includes PostgreSQL, an Alembic migration job, signed policy import, API and worker. Only the API is published, on localhost. Lab secrets are generated locally, excluded from Git, and mounted into containers. The image runs as a nonroot user. Do not mount both approvers' private keys into a real deployment; their colocation is for this disposable demonstration only.
+
+`docker compose --env-file .local/compose.env down` retains the database volume. Add `-v` only to intentionally destroy disposable lab data. After restoring or recreating a lab, ensure policy/configuration and database target agree.
+
+## Register and install on GitHub Enterprise
+
+Follow [INSTALL](docs/INSTALL.md) for the exact registration, permission and runtime steps. In brief: register a private App, install it into the explicitly approved organizations, put its private key in approved secret storage, configure each installation ID, migrate PostgreSQL, import the dual-signed policy, and start with `doctor` plus read-only scans.
+
+- Cloud inventory requires organization **Administration: read**; removing SAML authorizations requires **Administration: write**.
+- No repository contents, package, workflow or SCIM permission is needed by the Cloud SAML adapter.
+- Optional installation lifecycle webhook: `/hooks/github`; use a strong separately stored webhook secret.
+- GHES administrative cleanup is a separate credential-dependent adapter, not an App-only capability.
+- Production API access uses RS256 OIDC JWTs with issuer/audience/time validation and `viewer`, `operator`, or `cyber` roles.
+
+Use `config/cloud.example.json` or `config/ghes.example.json`. Examples contain placeholders, **not approvals or real credentials**. Set `mutations_enabled` only after the documented acceptance process. `deployment: production` rejects development authentication/SQLite and requires signed release evidence before mutation.
+
+## Enforcement, initial reset and approvals
+
+The engine stores normalized credential metadata, not token values. A missing or invalid policy is an error, not an empty allowlist. Expiration, scopes, purpose, target and immutable identity are checked. Unknown metadata and protected credentials produce visible **holds**, never silent compliance.
+
+Routine enforcement is bounded by absolute count and percentage limits. The initial baseline is a separate exact-inventory plan signed independently by Cyber and Platform, bound to target, installations, protections and policy version. Approved ordinary tokens are included in baseline cleanup; protected service credentials remain holds requiring a coordinated cutover. A Cloud baseline still only removes the authorizations the adapter can see.
+
+The worker persists intent before calling GitHub, never blindly retries a mutation after an uncertain response, and verifies absence through a fresh inventory. A restart requeues routine jobs; an interrupted baseline requires a fresh plan and approval. Revocation is not reversible: recovery means approved replacement credentials, not restoring a database backup to resurrect a token.
+
+See [OPERATIONS](docs/OPERATIONS.md) for policy signing, baseline execution, pause controls, notification delivery and incident response.
+
+## Pre-commit and continuous integration
+
+Both **pre-commit** and **pre-push** hooks are included. Pre-commit checks repository safety and Ruff correctness; pre-push adds core type checking, branch-coverage tests and Bandit. Local hooks are useful but bypassable; required server-side checks must also be configured.
+
+| Workflow | Purpose |
+| --- | --- |
+| `ci.yml` | Pre-commit, core mypy, actionlint, Python 3.12/3.13 tests, 85% branch-inclusive coverage, required real PostgreSQL integration, wheel/HTTP smoke, Docker/Compose smoke, dependency audit, Bandit and full-history Gitleaks |
+| `security.yml` | Weekly dependency/source review and optional CodeQL with appropriate entitlement |
+| `enterprise-smoke.yml` | Manually approved, protected-environment **read-only** real-enterprise probe; no automatic revocation |
+| `release.yml` | Re-run complete CI for a matching tag on main; protected release environment; Python distributions, GHCR image, SBOM/provenance and a draft release |
+
+External Actions are pinned to verified full commit SHAs. Pull requests use read-only permissions, do not use `pull_request_target`, and do not receive enterprise secrets. Releases require an administrator to configure environment protection. GHES runner, registry and artifact differences are explicit in [CI-CD](docs/CI-CD.md); uploading artifacts v4 and GHCR publishing are not silently advertised as GHES-native.
+
+## Create the PRIVATE remote repository
+
+This source distribution contains no GitHub authentication. The connected session had read-only GitHub access, so **no remote repository was created here**. Use your authenticated GitHub CLI:
+
+```sh
+gh auth login
+python scripts/publish_repository.py
+# Or explicitly choose an organization:
+python scripts/publish_repository.py --owner YOUR-ORGANIZATION --name CPATReaper
+# GHES repository hosting:
+python scripts/publish_repository.py --host github.example.com --owner YOUR-ORGANIZATION
+```
+
+The script creates a **new private** repository and pushes the reviewed source. It refuses an existing repository, existing remotes, a dirty working tree, or an ambiguous access error. It never force-pushes or embeds credentials. Repository hosting and the enterprise being governed can be different systems.
+
+Before publishing, replace CODEOWNERS placeholders, commit reviewed changes, and ensure local secrets are not staged. After publishing, configure required `CI / required` checks, reviews, release/environment protection, Actions permissions and registry visibility. These settings cannot be enforced merely by placing a YAML file in a repository.
+
+## Evidence and remaining acceptance
+
+The application ships with [30 blocking pre-release controls plus lifecycle obligations](docs/RELEASE-GATES.md), architecture, installation and incident instructions. Native Akeyless delivery, end-user routing, Splunk indexing/retention, Wiz finding provenance, actual GitHub capability coverage and named operational response require testing in your environment. A generic secret-file interface or signed finding endpoint is not proof of a certified vendor integration.
+
+This is a single-environment application, not a multitenant SaaS service. Source licensing has not been assigned; keep it private until the repository owner selects an appropriate license.

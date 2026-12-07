@@ -1,0 +1,45 @@
+# Requires an externally provisioned PostgreSQL database and approved secret delivery.
+# No default image: set CPATREAPER_IMAGE to a reviewed immutable registry digest.
+x-runtime: &runtime
+  image: ${CPATREAPER_IMAGE:?Set an approved image digest}
+  user: '10001:10001'
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  environment:
+    CPATREAPER_CONFIG: /etc/cpatreaper/config.json
+    CPATREAPER_DATABASE_URL_FILE: /run/secrets/cpatreaper/database-url
+  volumes:
+    - ${CPATREAPER_CONFIG_DIR:?Set configuration directory}:/etc/cpatreaper:ro
+    - ${CPATREAPER_SECRETS_DIR:?Set approved injected secret directory}:/run/secrets/cpatreaper:ro
+services:
+  migrate:
+    <<: *runtime
+    command: [migrate]
+  policy:
+    <<: *runtime
+    command: [policy-import, /etc/cpatreaper/policy.json, --signatures, /etc/cpatreaper/policy.signatures.json]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  api:
+    <<: *runtime
+    entrypoint: [python, -m, uvicorn, 'cpatreaper.api:create_app', --factory, --host, 0.0.0.0, --port, '8080', --no-access-log]
+    ports: ['127.0.0.1:8080:8080']
+    depends_on:
+      policy:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  worker:
+    <<: *runtime
+    command: [worker]
+    depends_on:
+      policy:
+        condition: service_completed_successfully
+    restart: unless-stopped

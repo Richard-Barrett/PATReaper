@@ -1,0 +1,40 @@
+# Route through an INDEPENDENT Alertmanager/paging service to named SPE responders.
+# The production-enforcement label filter belongs in deployment scrape configuration.
+groups:
+  - name: cpatreaper
+    rules:
+      - alert: CPATReaperMonitoringAbsent
+        expr: absent_over_time(cpatreaper_ready[10m])
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: CPATReaper monitoring is absent; control state is unknown
+      - alert: CPATReaperEnforcementUnhealthy
+        expr: cpatreaper_enforcement_healthy == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: No current proven enforcement cycle; investigate immediately
+      - alert: CPATReaperEnforcementStale
+        expr: cpatreaper_last_enforcement_age_seconds > 660 or cpatreaper_last_enforcement_age_seconds < 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Enforcement is stale or has never completed
+      - alert: CPATReaperNotificationDeadLetter
+        expr: cpatreaper_dead_notifications > 0 or cpatreaper_oldest_notification_age_seconds > 300
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Audit or owner notification delivery requires recovery
+      - alert: CPATReaperUncertainRevocation
+        expr: cpatreaper_unresolved_actions > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Provider outcome is not verified; do not blindly replay a baseline

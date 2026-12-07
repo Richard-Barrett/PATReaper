@@ -1,0 +1,25 @@
+name: Defect report
+description: Report reproducible behavior without including credentials or private data
+title: '[Bug] '
+body:
+  - type: markdown
+    attributes:
+      value: Do not include real tokens, private keys, personal data or enterprise secrets. Use private security reporting for vulnerabilities.
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction using the offline lab or sanitized sandbox
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Application version, Python version and adapter mode
+    validations:
+      required: true

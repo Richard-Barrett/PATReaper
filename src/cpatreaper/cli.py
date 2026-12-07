@@ -1,0 +1,133 @@
+"""CLI never prints provider responses, private key material, or database URLs."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+from cpatreaper.config import Settings
+from cpatreaper.demo import initialize
+from cpatreaper.domain import SafetyError, digest
+from cpatreaper.engine import baseline_plan, scan, submit_baseline
+from cpatreaper.github import Provider, provider_for
+from cpatreaper.notifications import deliver
+from cpatreaper.release import check_release
+from cpatreaper.security import sign
+from cpatreaper.store import Store
+from cpatreaper.worker import run
+
+
+def read(path: str) -> Any:
+    return json.loads(Path(path).read_text())
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="cpatreaper")
+    parser.add_argument("--config")
+    sub = parser.add_subparsers(dest="command", required=True)
+    demo = sub.add_parser("demo-init", help="Create a NEW offline lab directory with disposable keys")
+    demo.add_argument("--directory", default=".local")
+    for name in ("migrate", "status", "doctor", "notify", "target"):
+        sub.add_parser(name)
+    policy = sub.add_parser("policy-import")
+    policy.add_argument("document")
+    policy.add_argument("--signatures", required=True)
+    signing = sub.add_parser("sign")
+    signing.add_argument("document")
+    signing.add_argument("--key-id", required=True)
+    signing.add_argument("--private-key", required=True)
+    signing.add_argument("--output", required=True)
+    scanning = sub.add_parser("scan")
+    scanning.add_argument("--enforce", action="store_true")
+    worker = sub.add_parser("worker")
+    worker.add_argument("--once", action="store_true")
+    plan = sub.add_parser("baseline-plan")
+    plan.add_argument("--requested-by", required=True)
+    plan.add_argument("--ticket", required=True)
+    plan.add_argument("--dependency-evidence", required=True)
+    plan.add_argument("--output", required=True)
+    baseline = sub.add_parser("baseline-submit")
+    baseline.add_argument("document")
+    baseline.add_argument("--signatures", required=True)
+    baseline.add_argument("--confirm-environment", required=True)
+    audit = sub.add_parser("audit-export")
+    audit.add_argument("--output", required=True)
+    release = sub.add_parser("check-release")
+    release.add_argument("document")
+    pause = sub.add_parser("pause")
+    pause.add_argument("--off", action="store_true")
+    pause.add_argument("--subject", required=True)
+    args = parser.parse_args()
+    store: Store | None = None
+    provider: Provider | None = None
+    try:
+        result: dict[str, Any]
+        if args.command == "demo-init":
+            result = initialize(Path(args.directory))
+        elif args.command == "sign":
+            signed = sign(read(args.document), args.key_id, args.private_key)
+            Path(args.output).write_text(json.dumps(signed, indent=2) + "\n")
+            result = {"status": "signed", "digest": signed["digest"]}
+        else:
+            settings = Settings.load(args.config)
+            if args.command == "target":
+                print(json.dumps({"target": settings.target()}))
+                return 0
+            if args.command == "worker":
+                return run(settings, args.once)
+            if args.command == "check-release":
+                problems = check_release(read(args.document), settings)
+                print(json.dumps({"ready": not problems, "problems": problems}, indent=2))
+                return 1 if problems else 0
+            store = Store(settings)
+            if args.command == "migrate":
+                store.migrate()
+                result = {"status": "schema_current"}
+            elif args.command == "status":
+                result = store.status()
+            elif args.command == "policy-import":
+                result = {"digest": store.import_policy(read(args.document), read(args.signatures))}
+            elif args.command == "notify":
+                result = deliver(settings, store)
+            elif args.command == "audit-export":
+                store.export_jsonl(Path(args.output))
+                result = {"status": "exported", "sha256": digest(store.audit_export())}
+            elif args.command == "baseline-submit":
+                job = submit_baseline(settings, store, read(args.document), read(args.signatures), args.confirm_environment)
+                result = {"job_id": job, "status": "queued"}
+            elif args.command == "pause":
+                store.set_state("paused", not args.off, args.subject)
+                result = {"paused": not args.off}
+            else:
+                provider = provider_for(settings)
+                if args.command == "doctor":
+                    inventory = provider.inventory()
+                    result = {"status": "read_only_probe_complete", "mode": settings.mode,
+                        "inventory_count": len(inventory), "target": settings.target(), "github_mutations": 0,
+                        "effect": sorted({item.effect for item in inventory})}
+                elif args.command == "baseline-plan":
+                    document = baseline_plan(settings, store, provider, args.requested_by, args.ticket, args.dependency_evidence)
+                    Path(args.output).write_text(json.dumps(document, indent=2) + "\n")
+                    result = {"status": "plan_created", "digest": digest(document), "github_mutations": 0}
+                else:
+                    result = scan(settings, store, provider, args.enforce)
+        print(json.dumps(result, indent=2))
+        if result.get("status") in {"degraded", "verification_pending", "baseline_new_credentials_observed"} or result.get("failed", 0):
+            return 2
+        if args.command == "status" and not result.get("ready"):
+            return 2
+        return 0
+    except Exception as exc:
+        code = str(exc) if isinstance(exc, SafetyError) else type(exc).__name__
+        print(json.dumps({"error": code}))
+        return 1
+    finally:
+        if provider is not None:
+            provider.close()
+        if store is not None:
+            store.close()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,281 @@
+{
+  "kind": "cpatreaper-release",
+  "target": "0000000000000000000000000000000000000000000000000000000000000000",
+  "requested_by": "REPLACE-REQUESTER",
+  "starts_at": null,
+  "ends_at": null,
+  "go_live": null,
+  "migration_end": null,
+  "gates": {
+    "G01": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "GitHub written tool-authentication confirmation",
+      "accountable_role": "GitHub + assessment/migration owners",
+      "expected_evidence": "Exact tools, versions, roles and non-classic alternatives; keep assessment and partner production access separate"
+    },
+    "G02": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Provisioning authentication and enterprise-control coverage",
+      "accountable_role": "IAM + GitHub + Cyber",
+      "expected_evidence": "Actual IdP connector support, SCIM rotation, App alternative and enterprise-level access tests"
+    },
+    "G03": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Actual deployment/account-model inventory",
+      "accountable_role": "Platform Engineering",
+      "expected_evidence": "Cloud/GHES/EMU/SAML host, version, organizations and supported endpoint/authentication matrix"
+    },
+    "G04": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Contradictory policy wording resolved",
+      "accountable_role": "Cyber",
+      "expected_evidence": "Creation versus access versus deletion; enabled uses and native restrictions reconciled in approved acceptance"
+    },
+    "G05": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Complete intended credential inventory reconciled",
+      "accountable_role": "Platform Engineering",
+      "expected_evidence": "Observed unique tokens versus authorization rows, approximate 1700 reconciled, unobservable scope resolved"
+    },
+    "G06": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Baseline dependency/freeze/recovery approval",
+      "accountable_role": "SPE + IAM + Cyber",
+      "expected_evidence": "SCIM/migration/automation dependencies, protected credentials, maintenance freeze and forward recovery"
+    },
+    "G07": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Initial cleanup independently verified",
+      "accountable_role": "SPE",
+      "expected_evidence": "Measured approved plan, real effects, unresolved holds, credential-class negative controls and post-action probes"
+    },
+    "G08": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Cyber exception process operational",
+      "accountable_role": "Cyber",
+      "expected_evidence": "Independent approvers, exact user/token IDs, ticket, purpose, scope, expiry and accountable owner"
+    },
+    "G09": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "New-token detection and selective enforcement proved",
+      "accountable_role": "SPE",
+      "expected_evidence": "Approved and unapproved tokens belonging to the same user handled correctly; scoped limitations accepted"
+    },
+    "G10": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Fixed cadence and residual exposure accepted",
+      "accountable_role": "Cyber + SPE",
+      "expected_evidence": "Measured latency/rate budget, between-scan and outage risk, monitoring and containment targets"
+    },
+    "G11": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Expiration controls effective",
+      "accountable_role": "Platform Engineering",
+      "expected_evidence": "Actual token expiry, native policy, exception cutoff and no unlimited approvals"
+    },
+    "G12": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "GitHub native audit feed in Splunk",
+      "accountable_role": "Cyber logging owner",
+      "expected_evidence": "Creation/authorization/use/admin coverage samples where available, request auditing and missing-event disclosures"
+    },
+    "G13": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "CPATReaper evidence retained externally",
+      "accountable_role": "Cyber logging owner",
+      "expected_evidence": "Indexed events, trusted chain anchors/WORM protection, retention and tamper tests"
+    },
+    "G14": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Compromised-token detection tested",
+      "accountable_role": "Cyber + Wiz service owner",
+      "expected_evidence": "Provenance/mapping/false positives, approved-token override, protected-service incident response and verified disabling"
+    },
+    "G15": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Failure response and staff training proved",
+      "accountable_role": "SPE",
+      "expected_evidence": "Independent monitoring, primary/backup named rota, outage exercise and acknowledgement evidence"
+    },
+    "G16": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Named discovery/migration revocation owners",
+      "accountable_role": "Assessment and migration leads",
+      "expected_evidence": "Actual individual ownership for use cases 1 and 2, including partner responsibilities"
+    },
+    "G17": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Dedicated non-operational identities",
+      "accountable_role": "Platform Engineering",
+      "expected_evidence": "Source/destination identity and entitlement evidence separate from routine accounts"
+    },
+    "G18": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Minimum scopes and roles validated",
+      "accountable_role": "Platform Engineering + Cyber",
+      "expected_evidence": "Source repo/admin:org; destination migrator repo/read:org/workflow where applicable; destructive scopes excluded and enterprise access justified"
+    },
+    "G19": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Temporary migration tokens not reused",
+      "accountable_role": "Platform Engineering",
+      "expected_evidence": "Issue/expiry/purpose records, no routine automation reuse and no permanent migration tokens"
+    },
+    "G20": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Akeyless and authorized handling integrated",
+      "accountable_role": "Secrets owner + SPE",
+      "expected_evidence": "Approved workload identity/injection/storage, named handlers, rotation and no secret leakage"
+    },
+    "G21": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Managed execution controls enforced",
+      "accountable_role": "Endpoint security + Platform Engineering",
+      "expected_evidence": "Lilly-managed endpoints/runners, endpoint controls, network and administrative access evidence"
+    },
+    "G22": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Audit review responsibilities active",
+      "accountable_role": "Cyber",
+      "expected_evidence": "Dated creation/use/migration-admin reviews, investigation and retained evidence"
+    },
+    "G23": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Routine classic-token dependencies retired",
+      "accountable_role": "Platform Engineering",
+      "expected_evidence": "Apps/fine-grained tokens wherever supported; any remaining exceptions explicitly governed"
+    },
+    "G24": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "GitHub 1.0 and 2.0 actual policy settings proved",
+      "accountable_role": "Platform Engineering + Cyber",
+      "expected_evidence": "Configuration and functional probes matching the revised acceptance, not creation/access conflation"
+    },
+    "G25": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Dates, acceptance sunset and deadlines confirmed",
+      "accountable_role": "Migration program owner + Cyber",
+      "expected_evidence": "Confirmed go-live/end, earlier required migration revocation and GitHub 1.0 acceptance end"
+    },
+    "G26": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Supply-chain and application security reviewed",
+      "accountable_role": "SPE + application security",
+      "expected_evidence": "Passing hosted CI, dependency/container scans, reviewed immutable images, provenance, independent security assessment"
+    },
+    "G27": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Production database and recovery tested",
+      "accountable_role": "Database owner + SPE",
+      "expected_evidence": "PostgreSQL TLS/grants, migrations, concurrency, failover, backup/restore, retention and target binding"
+    },
+    "G28": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Baseline outcome and restart safety proved",
+      "accountable_role": "SPE",
+      "expected_evidence": "Exact plan scope, uncertain write recovery, no blind replay, protected cutover and new-credential handling"
+    },
+    "G29": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "App/runtime/trust-store administration established",
+      "accountable_role": "Platform Engineering",
+      "expected_evidence": "Actual installation permissions, ownership, key custody/rotation, OIDC, independent approval trust and uninstall response"
+    },
+    "G30": {
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence": null,
+      "requirement": "Notification and complete sandbox acceptance passed",
+      "accountable_role": "SPE + Cyber",
+      "expected_evidence": "Correct owner/SPE/Cyber delivery, end-to-end receipts, replay tests, expected-scale load and all critical test scenarios"
+    }
+  }
+}

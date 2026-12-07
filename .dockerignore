@@ -1,0 +1,17 @@
+.git
+.venv
+.local
+.smoke
+__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+*.pem
+*.key
+*.db
+*.sqlite*
+.env*
+config.json
+secrets
+evidence

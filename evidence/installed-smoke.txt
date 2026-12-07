@@ -1,0 +1,3 @@
+Installed package: /mnt/data/cpatreaper-wheel-venv/lib/python3.13/site-packages/cpatreaper/__init__.py
+Shared runtime dependency: /opt/pyvenv/lib/python3.13/site-packages/httpx/__init__.py
+Installed-package, HTTP authentication, durable-job and offline dry-run smoke tests passed.
