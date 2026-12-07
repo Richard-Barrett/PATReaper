@@ -107,26 +107,3 @@ Both **pre-commit** and **pre-push** hooks are included. Pre-commit checks repos
 | `release.yml` | Re-run complete CI for a matching tag on main; protected release environment; Python distributions, GHCR image, SBOM/provenance and a draft release |
 
 External Actions are pinned to verified full commit SHAs. Pull requests use read-only permissions, do not use `pull_request_target`, and do not receive enterprise secrets. Releases require an administrator to configure environment protection. GHES runner, registry and artifact differences are explicit in [CI-CD](docs/CI-CD.md); uploading artifacts v4 and GHCR publishing are not silently advertised as GHES-native.
-
-## Create the PRIVATE remote repository
-
-This source distribution contains no GitHub authentication. The connected session had read-only GitHub access, so **no remote repository was created here**. Use your authenticated GitHub CLI:
-
-```sh
-gh auth login
-python scripts/publish_repository.py
-# Or explicitly choose an organization:
-python scripts/publish_repository.py --owner YOUR-ORGANIZATION --name CPATReaper
-# GHES repository hosting:
-python scripts/publish_repository.py --host github.example.com --owner YOUR-ORGANIZATION
-```
-
-The script creates a **new private** repository and pushes the reviewed source. It refuses an existing repository, existing remotes, a dirty working tree, or an ambiguous access error. It never force-pushes or embeds credentials. Repository hosting and the enterprise being governed can be different systems.
-
-Before publishing, replace CODEOWNERS placeholders, commit reviewed changes, and ensure local secrets are not staged. After publishing, configure required `CI / required` checks, reviews, release/environment protection, Actions permissions and registry visibility. These settings cannot be enforced merely by placing a YAML file in a repository.
-
-## Evidence and remaining acceptance
-
-The application ships with [30 blocking pre-release controls plus lifecycle obligations](docs/RELEASE-GATES.md), architecture, installation and incident instructions. Native Akeyless delivery, end-user routing, Splunk indexing/retention, Wiz finding provenance, actual GitHub capability coverage and named operational response require testing in your environment. A generic secret-file interface or signed finding endpoint is not proof of a certified vendor integration.
-
-This is a single-environment application, not a multitenant SaaS service. Source licensing has not been assigned; keep it private until the repository owner selects an appropriate license.
