@@ -29,6 +29,10 @@ jobs:
             pyproject.toml
             constraints.txt
       - run: python -m pip install -c constraints.txt -e '.[dev]'
+      - name: Confirm development dependency compatibility
+        run: |
+          python -m pip check
+          python -W error scripts/check_testclient.py
       - name: Validate CI configuration contracts
         run: python scripts/ci_preflight.py
       - run: python -m pre_commit run --all-files --show-diff-on-failure
@@ -54,6 +58,10 @@ jobs:
           cache: pip
           cache-dependency-path: constraints.txt
       - run: python -m pip install -c constraints.txt -e '.[dev]'
+      - name: Confirm development dependency compatibility
+        run: |
+          python -m pip check
+          python -W error scripts/check_testclient.py
       - run: python -m pytest -m 'not integration and not live' --timeout=60 --cov=cpatreaper --cov-fail-under=85 --cov-report=xml --cov-report=term-missing --junitxml=test-results.xml
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4; not supported by GHES
         if: always() && github.server_url == 'https://github.com'
@@ -89,6 +97,10 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m pip install -c constraints.txt -e '.[dev,postgres]'
+      - name: Confirm PostgreSQL test dependencies
+        run: |
+          python -m pip check
+          python -W error scripts/check_testclient.py
       - run: python -m pytest -m integration --timeout=60 --junitxml=postgres-results.xml
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && github.server_url == 'https://github.com'

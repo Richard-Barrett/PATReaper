@@ -33,7 +33,33 @@ def test_security_floor_regressions_are_rejected():
         "pydantic-settings": "2.14.2",
         "pyjwt": "2.15.0",
         "starlette": "1.3.1",
+        "idna": "3.18",
     }
     for name, floor in floors.items():
         assert name in runtime
         assert Version(runtime[name]) >= Version(floor), name
+
+
+def test_starlette_testclient_chain_is_declared_and_compatible():
+    """Prevent repeat failures caused by Starlette's httpx2 migration."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    requirements = {
+        requirement.name.lower().replace("_", "-"): requirement
+        for entry in project["project"]["optional-dependencies"]["dev"]
+        for requirement in [Requirement(entry)]
+    }
+    constraints = pinned(ROOT / "constraints.txt")
+    runtime = pinned(ROOT / "requirements-runtime.txt")
+    assert "httpx2" in requirements, "Starlette TestClient needs httpx2 in dev extras"
+    assert "httpx2" in constraints
+    assert Version(constraints["httpx2"]) in requirements["httpx2"].specifier
+    assert constraints["httpcore2"] == constraints["httpx2"], "httpx2 pins httpcore2 exactly"
+    assert Version(constraints["truststore"]) >= Version("0.10")
+    assert Version(runtime["idna"]) >= Version("3.18"), "httpx2 requires idna>=3.18"
+    assert constraints["idna"] == runtime["idna"]
+
+
+def test_ci_checks_testclient_before_pytest():
+    ci = (ROOT / ".github/workflows/ci.yml").read_text()
+    assert ci.count("python -W error scripts/check_testclient.py") == 3
+    assert (ROOT / "scripts/check_testclient.py").exists()
