@@ -9,7 +9,7 @@ description = "Auditable, dry-run-first GitHub classic PAT governance applicatio
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-  "alembic>=1.16,<2", "cryptography>=46,<48", "fastapi>=0.115,<1",
+  "alembic>=1.16,<2", "cryptography>=46,<52", "fastapi>=0.115,<1",
   "httpx>=0.28,<1", "pydantic>=2.11,<3", "pydantic-settings>=2.9,<3",
   "PyJWT[crypto]>=2.10,<3", "SQLAlchemy>=2.0.40,<3",
   "uvicorn>=0.34,<1",
