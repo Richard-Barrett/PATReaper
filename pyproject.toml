@@ -9,10 +9,12 @@ description = "Auditable, dry-run-first GitHub classic PAT governance applicatio
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-  "alembic>=1.16,<2", "cryptography>=46,<48", "fastapi>=0.115,<1",
-  "httpx>=0.28,<1", "pydantic>=2.11,<3", "pydantic-settings>=2.9,<3",
-  "PyJWT[crypto]>=2.10,<3", "SQLAlchemy>=2.0.40,<3",
+  "alembic>=1.16,<2", "cryptography>=51.0.1,<52", "fastapi>=0.165.2,<1",
+  "httpx>=0.28,<1", "pydantic>=2.11,<3", "pydantic-settings>=2.16.4,<3",
+  "PyJWT[crypto]>=2.15.1,<3", "SQLAlchemy>=2.0.40,<3",
   "uvicorn>=0.34,<1",
+  # Explicit floors for transitive security advisories; keep synced with runtime pins.
+  "anyio>=4.14.2,<5", "certifi>=2026.10.18", "starlette>=1.3.1,<2",
 ]
 
 [project.scripts]
@@ -25,6 +27,7 @@ dev = [
   "hypothesis>=6.130,<7", "ruff>=0.12,<1", "mypy>=1.15,<2",
   "pre-commit>=4.2,<5", "bandit[toml]>=1.8,<2", "pip-audit>=2.9,<3",
   "build>=1.2,<2", "PyYAML>=6,<7", "types-PyYAML>=6,<7",
+  "packaging>=24,<27",
 ]
 
 [tool.setuptools.packages.find]
