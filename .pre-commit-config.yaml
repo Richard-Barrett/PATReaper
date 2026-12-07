@@ -10,6 +10,13 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [pre-commit]
+      - id: ci-preflight
+        name: Validate CI workflow contracts
+        entry: python scripts/ci_preflight.py
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
       - id: ruff
         name: Ruff Python correctness lint
         entry: python -m ruff check --force-exclude

@@ -81,7 +81,7 @@ jobs:
           IMAGE: ${{ steps.image.outputs.name }}
           DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          printf 'Container: `%s@%s`\n\nInstallation and scope limits: see README and docs.\n' "$IMAGE" "$DIGEST" > release-notes.md
+          printf '%s\n' "Container: \`$IMAGE@$DIGEST\`" '' 'Installation and scope limits: see README and docs.' > release-notes.md
           gh release create "$RELEASE_TAG" dist/* --verify-tag --draft --title "$RELEASE_TAG" --notes-file release-notes.md
       - name: Remove registry session
         if: always()
