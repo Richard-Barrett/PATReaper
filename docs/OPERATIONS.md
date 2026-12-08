@@ -1,10 +1,27 @@
 # Operations, baseline reset and incident response
 
+## Reconciliation and outcome lifecycle
+
+```mermaid
+flowchart LR
+    Inventory[Complete inventory] --> Evaluate[Typed exception policy]
+    Evaluate --> Intent[Journal intent]
+    Intent --> GitHub[Supported GitHub operation]
+    GitHub --> Verify[Fresh inventory verification]
+    Verify --> Outbox[Audit and notification outbox]
+    Outbox --> Monitor[Independent monitoring]
+```
+
+
 ## Modes and privileges
 
 `scan` is read-only against GitHub. `scan --enforce` also requires `mutations_enabled: true`, a current signed policy, healthy notification delivery controls, complete inventory, unpaused state, and production release evidence where applicable. The worker uses the same setting for scheduled scans. The API only enqueues work; it does not run a long revocation loop inside an HTTP request.
 
-Default reconciliation interval is 300 seconds, not a guaranteed remediation SLA. Measure inventory/owner lookups, request budgets, queue delay and verified enforcement latency. At 1,700 distinct owners, five-minute Cloud scans can exceed a 15,000/hour installation budget solely through owner lookups; test the actual cardinality and choose an approved cadence. The current adapter re-resolves identities each scan rather than using an unsafe username cache. Secondary limits and provider delays still apply.
+Default reconciliation interval is 300 seconds, not a guaranteed remediation SLA. Measure inventory/owner lookups, request budgets, queue delay and verified enforcement latency. At 1,700 distinct owners, five-minute Cloud scans can exceed a 15,000/hour installation budget solely through owner lookups; test the actual cardinality and choose an approved cadence. The current adapter re-resolves identities each scan rather than using an unsafe username cache. Opt-in fine-grained tokens with selected repositories require additional per-token repository-list calls; model their impact separately. Secondary limits and provider delays still apply.
+
+## Optional fine-grained access governance
+
+Enable only through `token_types` in a **Cloud** target and confirm the extra GitHub App `Personal access tokens` permission. The worker uses distinct endpoints and typed exception matching; a classic exception cannot preserve a fine-grained PAT. Fine-grained scope inventory includes exact permissions, repository selection and immutable selected-repository IDs. Missing metadata produces a hold on otherwise approved tokens; partial inventory is a hard error. Successful fine-grained mutation removes an **organization grant** and requires a fresh inventory to verify. For a target with any fine-grained type, **baseline operations are rejected**; isolate a classic-only target and new signatures for initial cleanup. See [TOKEN-TYPES](TOKEN-TYPES.md) and [POLICY-DECISIONS](POLICY-DECISIONS.md).
 
 ## Baseline reset
 

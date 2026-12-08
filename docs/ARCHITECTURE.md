@@ -1,5 +1,21 @@
 # Architecture and contracts
 
+## Component architecture
+
+```mermaid
+flowchart LR
+    Cyber[Cyber and Platform signatures] --> Policy[Policy store]
+    User[OIDC operators] --> API[FastAPI]
+    API --> Queue[Durable jobs]
+    Queue --> Worker[Worker]
+    Worker --> GitHub[GitHub App or GHES admin adapter]
+    Policy --> Worker
+    Worker --> DB[Snapshots and action journal]
+    DB --> Outbox[Notification outbox]
+    Outbox --> Splunk[Splunk and signed relay]
+```
+
+
 ```text
 Cyber signer ----\
                   > signed policy/reset/release evidence -> verified SQL records
@@ -28,7 +44,7 @@ The API never exposes policy editing without authorization and cryptographic app
 
 The policy engine is a pure function. It binds owner IDs rather than names; exact-token rules take precedence over broad owner grants. Owner-wide over-capacity produces a hold rather than choosing arbitrary credentials to keep. Unknown scopes/expiry are held only when an otherwise applicable approval cannot be proven; no approval yields revocation. Protected service tokens are visible holds. No secret token values are stored or requested by policy/notification interfaces.
 
-Mutations require complete inventory before action, current signed policy, operational gates, count/fraction limits, rate budget and exact credential mapping. Cloud deletes use SAML credential IDs, not PAT IDs. The journal is written before dispatch. Mutations are not automatically retried on transport error; a later fresh observation reconciles them. A 204 or 404 alone is not confirmed absence. A provider API outage or partial pagination never means zero tokens.
+Mutations require complete inventory before action, current signed policy, operational gates, count/fraction limits, rate budget and exact credential mapping. Classic Cloud SAML DELETE requests use SAML authorization IDs, not PAT IDs. Opt-in fine-grained Cloud actions use a separate per-grant POST endpoint with a type-specific ID; both actions still require re-inventory. The journal is written before dispatch. Mutations are not automatically retried on transport error; a later fresh observation reconciles them. A 204 or 404 alone is not confirmed absence. A provider API outage or partial pagination never means zero tokens.
 
 GET retries are bounded and respect Retry-After/reset limits. Pagination stays on the configured origin and resource path, cannot loop, and has a page cap. TLS verification is mandatory, configurable for corporate CAs, with no automatic redirects or environment proxy trust. Installation tokens are short-lived and refreshed with a margin; App JWTs use RS256 and bounded lifetime.
 

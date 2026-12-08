@@ -1,8 +1,28 @@
 # Publish the supplied local repository
 
-The GitHub tools available during creation exposed no repository write/create function, and no authenticated `gh` CLI was available in the runtime. No remote repository was created. No GitHub secrets or credentials are embedded in the source, archive or bundle.
+## Pull request lifecycle
 
-The simplest route is to extract the ZIP, enter `CPATReaper/`, review the source, and use your authenticated GitHub CLI:
+```mermaid
+flowchart LR
+    Main[Current main] --> Branch[Feature branch]
+    Branch --> Patch[Apply reviewed patch]
+    Patch --> Validate[Local validation]
+    Validate --> Push[Push to origin]
+    Push --> PR[Open reviewed PR]
+    PR --> CI[Required CI and approval]
+    CI --> Merge[Controlled merge]
+```
+
+
+A remote `Richard-Barrett/PATReaper` repository now exists. The available integration is read-only for writing files; feature changes are supplied as a reviewable patch. The original creation-era notes below apply only to publishing a **brand new** repository. No GitHub secrets or credentials are embedded in the source, archive or bundle.
+
+## Update the existing PATReaper repository safely
+
+Use [the PowerShell guide](QUICKSTART-POWERSHELL.md) to create a feature branch from `main`, apply the verified patch with `git apply --check`, run tests, commit, push and open a PR. Do not use the brand-new-repository publishing script on an existing remote; it refuses an existing repository by design. Protect `main` and do not force-push or bypass CI. Public visibility is a repository owner decision; do not assume the existing repository is private.
+
+## Create a completely new repository (only if explicitly required)
+
+The simplest route for a new repository is to extract the original ZIP, enter `CPATReaper/`, review source, and use authenticated GitHub CLI:
 
 ```sh
 gh auth login

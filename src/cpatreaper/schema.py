@@ -39,5 +39,6 @@ webhooks = Table("webhooks", metadata,
     Column("event_type", String, nullable=False), Column("received_at", String, nullable=False))
 findings = Table("findings", metadata,
     Column("id", String(128), primary_key=True), Column("owner_id", BigInteger, nullable=False),
-    Column("token_id", BigInteger, nullable=False), Column("target", String(64), nullable=False),
+    Column("token_id", BigInteger, nullable=False), Column("token_type", String(32), nullable=False),
+    Column("target", String(64), nullable=False),
     Column("source", String, nullable=False), Column("received_at", String, nullable=False))

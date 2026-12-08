@@ -36,7 +36,7 @@ def test_migration_is_repeatable_and_schema_complete(postgres):
     postgres.migrate()
     assert set(schema.metadata.tables) <= set(inspect(postgres.engine).get_table_names())
     with postgres.engine.connect() as connection:
-        assert connection.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0001'
+        assert connection.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0002'
 
 def test_postgresql_advisory_worker_lock(postgres):
     with postgres.lock('worker'):

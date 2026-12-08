@@ -1,5 +1,22 @@
 # CI diagnosis and verification (2026-12-07)
 
+## Diagnosing a failed run
+
+```mermaid
+flowchart TD
+    Run[Failed GitHub Actions run] --> First[Find earliest failed step]
+    First --> Kind{Failure class}
+    Kind -->|Import| Dep[Verify installed dependency chain]
+    Kind -->|Lint| Lint[Inspect actionlint and ShellCheck]
+    Kind -->|Security| Scan[Resolve vulnerability or secret]
+    Kind -->|Infrastructure| Infra[Inspect Postgres or Compose logs]
+    Dep --> Rerun[Re-run full required CI]
+    Lint --> Rerun
+    Scan --> Rerun
+    Infra --> Rerun
+```
+
+
 ## Observed offline
 
 The supplied source archive does not include `.git` history or hosted GitHub Actions job logs. A CI failure reported by GitHub **cannot be attributed to a particular step** from this archive alone. Do not confuse local success with a green hosted run.
@@ -39,3 +56,7 @@ python -m pytest -m 'not integration and not live' --cov=cpatreaper --cov-fail-u
 ```
 
 After uploading the changed repository, rerun the hosted CI matrix and verify **CI / required**. The preflight does not replace actionlint, PostgreSQL, Docker or GitHub-hosted verification.
+
+## New token-type implementation checks
+
+A `fine_grained_inventory_not_supported_by_ghes_adapter` validation error means the requested coverage is unavailable through the documented GHES adapter. A `fine_grained_permission_schema_error` or `fine_grained_repository_selection_unknown` error means the provider returned metadata the adapter cannot safely interpret: stop enforcement, retain the response's **non-secret** schema shape only, and review it in a sandbox. A `baseline_requires_classic_only_configuration` error is a deliberate gate, not a CI defect.

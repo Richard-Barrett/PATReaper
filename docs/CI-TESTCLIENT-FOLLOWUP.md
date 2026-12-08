@@ -1,5 +1,18 @@
 # CI follow-up: Starlette TestClient compatibility (December 7, 2026)
 
+## Test collection failure chain
+
+```mermaid
+flowchart LR
+    Install[New Starlette] --> Client[FastAPI TestClient import]
+    Client --> Missing[Missing httpx2]
+    Missing --> Warning[Deprecation warning]
+    Warning --> Stop[Warnings-as-errors abort collection]
+    Fix[Add compatible httpx2 chain] --> Check[Early smoke and pip check]
+    Check --> Tests[Pytest collection succeeds]
+```
+
+
 ## Evidence from GitHub Actions
 Run 47939390574 on testbranch: quality, package, container, and security succeeded.
 The Python 3.12/3.13 unit jobs and PostgreSQL job failed while **collecting**
@@ -48,3 +61,7 @@ CI results. Do not report green CI before those pass.
 - https://www.starlette.io/testclient/
 - https://pypi.org/pypi/httpx2/2.18.1/json
 - https://pypi.org/project/idna/
+
+## Guard against repeating this regression
+
+A package upgrade needs a **fresh isolated installation** test as well as a source-level test. The TestClient smoke step intentionally runs before pytest collection in Python 3.12, Python 3.13 and PostgreSQL jobs. Do not suppress Starlette warnings or remove the required aggregator as a shortcut.

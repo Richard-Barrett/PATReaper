@@ -1,0 +1,58 @@
+{
+  "environment": "REPLACE-SANDBOX",
+  "deployment": "lab",
+  "mode": "cloud_saml",
+  "enterprise": "REPLACE-ENTERPRISE",
+  "api_base": "https://api.github.com",
+  "api_version": "2026-03-10",
+  "app_id": "REPLACE-APP-ID",
+  "app_key_file": "/run/secrets/cpatreaper/app-private-key",
+  "webhook_secret_file": "/run/secrets/cpatreaper/github-webhook",
+  "organizations": [
+    {
+      "slug": "REPLACE-ORG",
+      "installation_id": 123456
+    }
+  ],
+  "mutations_enabled": false,
+  "scan_interval_seconds": 300,
+  "max_revocations": 25,
+  "max_revocation_fraction": 0.1,
+  "database_url_file": "/run/secrets/cpatreaper/database-url",
+  "oidc_issuer": "https://identity.example.invalid",
+  "oidc_audience": "cpatreaper",
+  "oidc_jwks_url": "https://identity.example.invalid/.well-known/jwks.json",
+  "release_evidence_file": "/etc/cpatreaper/release.json",
+  "release_signatures_file": "/etc/cpatreaper/release.signatures.json",
+  "trusted_approvers": {
+    "cyber": {
+      "subject": "REPLACE-CYBER-SUBJECT",
+      "role": "cyber",
+      "public_key_file": "/etc/cpatreaper/cyber.pub"
+    },
+    "platform": {
+      "subject": "REPLACE-PLATFORM-SUBJECT",
+      "role": "platform",
+      "public_key_file": "/etc/cpatreaper/platform.pub"
+    }
+  },
+  "destinations": [
+    {
+      "name": "owner-and-security-relay",
+      "kind": "signed_webhook",
+      "url": "https://notification-relay.example.invalid/cpatreaper",
+      "secret_file": "/run/secrets/cpatreaper/notification-hmac"
+    },
+    {
+      "name": "splunk",
+      "kind": "splunk_hec",
+      "url": "https://splunk-hec.example.invalid/services/collector/event",
+      "secret_file": "/run/secrets/cpatreaper/splunk-hec"
+    }
+  ],
+  "token_types": [
+    "classic",
+    "fine_grained"
+  ],
+  "protected_fine_grained_token_ids": []
+}

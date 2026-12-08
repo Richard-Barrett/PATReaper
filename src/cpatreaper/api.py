@@ -5,7 +5,7 @@ import hashlib
 import json
 import re
 from contextlib import asynccontextmanager
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -99,6 +99,7 @@ class Finding(Strict):
     target: str = Field(pattern=r"^[a-f0-9]{64}$")
     owner_id: int = Field(gt=0, strict=True)
     token_id: int = Field(gt=0, strict=True)
+    token_type: Literal["classic", "fine_grained"] = "classic"
     classification: str = Field(pattern=r"^confirmed_compromise$")
 
 
@@ -155,7 +156,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return """<!doctype html><html lang="en"><meta charset="utf-8"><title>CPATReaper</title>
         <style>body{font:18px system-ui;max-width:850px;margin:64px auto;padding:24px;line-height:1.6}
         code{background:#eee;padding:4px}h1{font-size:44px}</style><h1>CPATReaper</h1>
-        <p>Classic PAT governance. Explicit scope. Signed approvals. Verified outcomes.</p>
+        <p>Classic PAT governance by default; opt-in fine-grained organization access. Signed approvals. Verified outcomes.</p>
         <p>The service is running. Installation and deployment instructions are in the repository's
         <code>docs/INSTALL.md</code>. This page does not assert enforcement readiness.</p>
         <p>Authenticated control API: <code>/v1/status</code>, <code>/v1/runs</code>,
@@ -243,7 +244,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             tx.execute(insert(s.webhooks).values(id=identifier, digest=sha, event_type=event_type, received_at=now().isoformat()))
             if finding:
                 tx.execute(insert(s.findings).values(id=finding.id, owner_id=finding.owner_id, token_id=finding.token_id,
-                    target=finding.target, source=finding.source, received_at=now().isoformat()))
+                    token_type=finding.token_type, target=finding.target, source=finding.source,
+                    received_at=now().isoformat()))
             store.audit(tx, "inbound_" + event_type, metadata)
         return True
 

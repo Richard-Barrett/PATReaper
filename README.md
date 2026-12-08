@@ -2,9 +2,24 @@
 
 # PATReaper
 
-**Version 0.2.0 - installable application; dry-run by default.**
+## How PATReaper works
 
-CPATReaper inventories classic personal access token (PAT) access, compares immutable owner/token identities with independently signed Cyber and Platform exceptions, and removes unauthorized access using the supported GitHub API. A durable worker verifies outcomes and sends audit/notification events. The control API provides OIDC-authenticated operations; it is not a self-service token issuer.
+```mermaid
+flowchart LR
+    GitHub[GitHub inventory] --> Types{Selected types}
+    Types -->|Classic default| Classic[Classic PAT observations]
+    Types -->|Opt-in| FG[Fine-grained PAT org access]
+    Classic --> Policy[Signed exception evaluation]
+    FG --> Policy
+    Policy --> Journal[Durable intent and review gates]
+    Journal --> Verify[Targeted action and verification]
+    Verify --> Notify[Audit, Splunk and notifications]
+```
+
+
+**Version 0.2.0 - installable application; dry-run by default.** Classic PAT governance is the default. Cloud fine-grained PAT organization-access governance is **opt-in** and requires separate approval; see [token types](docs/TOKEN-TYPES.md).
+
+CPATReaper inventories configured personal access token (PAT) access (classic by default), compares immutable owner/token identities with independently signed Cyber and Platform exceptions, and removes unauthorized access using the supported GitHub API. A durable worker verifies outcomes and sends audit/notification events. The control API provides OIDC-authenticated operations; it is not a self-service token issuer.
 
 **No live enterprise has been changed by this delivery.** The application, repository, tests and workflow definitions are supplied; remote repository creation, App registration, hosted CI, container deployment and Lilly production acceptance are not represented as completed. See [validation evidence](evidence/TEST-REPORT.md) and [scope limitations](docs/LIMITATIONS.md).
 
@@ -15,8 +30,13 @@ CPATReaper inventories classic personal access token (PAT) access, compares immu
 | `demo` | Disposable local identities | Offline fixture and simulated removal | Safe for first use; makes no GitHub requests |
 | `cloud_saml` | GitHub App JWT and per-organization installation token | List SAML credential authorizations; remove an unauthorized classic token's organization authorization | Removes that organization's SSO access, **not the global PAT**. Not a complete enterprise-only/non-SSO token inventory |
 | `ghes` | Explicit site-admin classic PAT | GHES `/admin/tokens` inventory and individual token deletion | The documented site-admin APIs do **not** accept GitHub App credentials; needs a separately approved administrative credential |
+| `cloud_saml` + `token_types: ["fine_grained"]` or both | GitHub App installation token | Inventory approved fine-grained PAT organization access; optionally revoke one org grant | Explicit opt-in; not global PAT deletion; not implemented for GHES |
 
-The enterprise-wide asynchronous EMU destruction API is deliberately **not enabled**: this release has no proven complete EMU discovery/completion adapter. Installing an App does not remove GitHub platform limitations. Confirm your deployed version/account model using `doctor` in a sandbox. Primary references are in [SOURCES](docs/SOURCES.md).
+The classic-only baseline remains restricted to classic PATs even when opt-in fine-grained governance is configured. Enabling fine-grained scope changes the target fingerprint; do not reuse the old policy or database. The enterprise-wide asynchronous EMU destruction API is deliberately **not enabled**: this release has no proven complete EMU discovery/completion adapter. Installing an App does not remove GitHub platform limitations. Confirm your deployed version/account model using `doctor` in a sandbox. Primary references are in [SOURCES](docs/SOURCES.md).
+
+## Documentation and workflows
+
+Start with the [documentation index](docs/INDEX.md). Core guides cover [configuration](docs/CONFIGURATION.md), [PAT-type selection](docs/TOKEN-TYPES.md), [policy decisions](docs/POLICY-DECISIONS.md), [the API](docs/API-REFERENCE.md), [incident response](docs/INCIDENT-RESPONSE.md), and a [Windows PowerShell Git walkthrough](docs/QUICKSTART-POWERSHELL.md). Each guide includes a Mermaid diagram that renders on GitHub. Historical test evidence is not an acceptance decision.
 
 ## Start with the offline laboratory
 
@@ -79,7 +99,7 @@ The stack includes PostgreSQL, an Alembic migration job, signed policy import, A
 
 Follow [INSTALL](docs/INSTALL.md) for the exact registration, permission and runtime steps. In brief: register a private App, install it into the explicitly approved organizations, put its private key in approved secret storage, configure each installation ID, migrate PostgreSQL, import the dual-signed policy, and start with `doctor` plus read-only scans.
 
-- Cloud inventory requires organization **Administration: read**; removing SAML authorizations requires **Administration: write**.
+- Classic Cloud SAML inventory requires Organization **Administration: read**; removing SAML authorizations requires **Administration: write**. Optional fine-grained governance needs Organization **Personal access tokens: read/write** and a separately approved App installation permission change.
 - No repository contents, package, workflow or SCIM permission is needed by the Cloud SAML adapter.
 - Optional installation lifecycle webhook: `/hooks/github`; use a strong separately stored webhook secret.
 - GHES administrative cleanup is a separate credential-dependent adapter, not an App-only capability.

@@ -1,5 +1,25 @@
 # Pre-commit, CI/CD, repository protection and release
 
+## CI protection graph
+
+```mermaid
+flowchart TD
+    PR[PR or main push] --> Q[Quality and actionlint]
+    PR --> Tests[Python 3.12 and 3.13]
+    PR --> PG[PostgreSQL integration]
+    PR --> Package[Wheel and installed smoke]
+    PR --> Container[Docker and Compose]
+    PR --> Security[Bandit, audit and Gitleaks]
+    Q --> Gate[Required aggregator]
+    Tests --> Gate
+    PG --> Gate
+    Package --> Gate
+    Container --> Gate
+    Security --> Gate
+    Gate --> Review[Protected branch and release review]
+```
+
+
 ## Local gates
 
 Install Python development dependencies with `python -m pip install -c constraints.txt -e '.[dev,postgres]'`, activate the same environment when committing, then run `python -m pre_commit install --install-hooks`.
@@ -49,3 +69,7 @@ Application target and repository hosting are independent. The supplied CI uses 
 ## Validation distinction
 
 See `evidence/TEST-REPORT.md` for checks actually executed in the authoring environment. Workflow YAML, hook installation instructions and test definitions are delivered, but a GitHub-hosted run cannot exist until the repository is published and Actions enabled. Never substitute a local mock test report for the first hosted CI result.
+
+## Documentation as a maintained test contract
+
+The unit suite includes `tests/test_documentation.py`: each current Markdown guide must contain a Mermaid diagram with correctly paired code fences; internal documentation links must resolve and the sample fine-grained config must remain dry-run-first. When changing API routes or credential types, update relevant architecture, installation, policy, limits and runbook pages in the same PR. The hosted CI validates Python behavior; it does **not** prove Mermaid visual rendering, which should also be inspected in the PR's GitHub Markdown preview.
