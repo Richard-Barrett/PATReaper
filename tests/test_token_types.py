@@ -8,7 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from cpatreaper.config import Settings
-from cpatreaper.domain import Credential, Policy, SafetyError, evaluate, now
+from cpatreaper.domain import Policy, SafetyError, evaluate, now
 from cpatreaper.engine import baseline_plan, submit_baseline
 from cpatreaper.github import GitHubProvider
 
