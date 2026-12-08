@@ -1,3 +1,5 @@
+[![CI](https://github.com/Richard-Barrett/PATReaper/actions/workflows/ci.yml/badge.svg)](https://github.com/Richard-Barrett/PATReaper/actions/workflows/ci.yml)
+
 # PATReaper
 
 **Version 0.2.0 - installable application; dry-run by default.**
