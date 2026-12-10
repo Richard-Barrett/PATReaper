@@ -40,6 +40,8 @@ def action_id(settings: Settings, credential: Credential) -> str:
 
 def baseline_plan(settings: Settings, store: Store, provider: Provider, requested_by: str,
                   ticket: str, evidence: str) -> dict[str, Any]:
+    if settings.token_types != ("classic",):
+        raise SafetyError("baseline_requires_classic_only_configuration")
     with store.lock("control"):
         _, policy_digest = store.policy()
         inventory = provider.inventory()
@@ -52,6 +54,8 @@ def baseline_plan(settings: Settings, store: Store, provider: Provider, requeste
 
 def submit_baseline(settings: Settings, store: Store, document: dict[str, Any],
                     signatures: list[dict[str, str]], confirmation: str) -> str:
+    if settings.token_types != ("classic",):
+        raise SafetyError("baseline_requires_classic_only_configuration")
     plan = BaselinePlan.model_validate(document)
     verify(document, signatures, settings)
     if confirmation != settings.environment or plan.target != settings.target():
@@ -74,6 +78,8 @@ def scan(settings: Settings, store: Store, provider: Provider, enforce: bool = F
             tx.execute(insert(s.runs).values(id=identifier, started_at=now().isoformat(), status="running", mode=mode, summary={}))
         try:
             policy, policy_digest = store.policy()
+            if baseline and settings.token_types != ("classic",):
+                raise SafetyError("baseline_requires_classic_only_configuration")
             if baseline and not enforce:
                 raise SafetyError("baseline_requires_explicit_enforcement")
             if enforce:
@@ -97,10 +103,10 @@ def scan(settings: Settings, store: Store, provider: Provider, enforce: bool = F
                 finding_rows = tx.execute(select(s.findings).where(s.findings.c.target == settings.target())).mappings().all()
                 old_actions = [dict(row) for row in tx.execute(select(s.actions).where(s.actions.c.state.in_(
                     ["dispatching", "uncertain", "verification_pending"]))).mappings()]
-            compromised = {(row["owner_id"], row["token_id"]) for row in finding_rows}
+            compromised = {(row["token_type"], row["owner_id"], row["token_id"]) for row in finding_rows}
             decisions = [(item, evaluate(item, policy, now(), inventory,
-                compromised=(item.owner_id, item.token_id) in compromised,
-                protected=settings.is_protected(item.token_id), baseline=bool(baseline))) for item in inventory]
+                compromised=(item.token_type, item.owner_id, item.token_id) in compromised,
+                protected=settings.is_protected(item.token_id, item.token_type), baseline=bool(baseline))) for item in inventory]
             candidates = [(item, decision) for item, decision in decisions if decision.action == "revoke"]
             holds = sum(decision.action == "hold" for _, decision in decisions)
             with store.transaction() as tx:
@@ -108,7 +114,7 @@ def scan(settings: Settings, store: Store, provider: Provider, enforce: bool = F
                     tx.execute(insert(s.snapshots).values(run_id=identifier, credential=item.model_dump(mode="json"),
                                                          decision=decision.model_dump(mode="json")))
                 store.audit(tx, "inventory_evaluated", {"run_id": identifier, "count": len(inventory),
-                    "unique_pat_count": len({item.token_id for item in inventory}), "candidates": len(candidates),
+                    "unique_pat_count": len({(item.token_type, item.token_id) for item in inventory}), "candidates": len(candidates),
                     "holds": holds, "policy_digest": policy_digest, "mode": mode}, notify=False)
             summary: dict[str, Any] = {"run_id": identifier, "mode": mode, "inventory_count": len(inventory),
                 "candidate_count": len(candidates), "hold_count": holds, "mutations": 0,
@@ -144,8 +150,8 @@ def scan(settings: Settings, store: Store, provider: Provider, enforce: bool = F
                             raise SafetyError("baseline_inventory_drift_during_execution")
                         started = now()
                     latest = evaluate(item, policy, now(), inventory,
-                        compromised=(item.owner_id, item.token_id) in compromised,
-                        protected=settings.is_protected(item.token_id), baseline=bool(baseline))
+                        compromised=(item.token_type, item.owner_id, item.token_id) in compromised,
+                        protected=settings.is_protected(item.token_id, item.token_type), baseline=bool(baseline))
                     if latest.action != "revoke":
                         continue
                     key = action_id(settings, item)

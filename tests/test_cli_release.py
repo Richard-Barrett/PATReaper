@@ -6,6 +6,7 @@ import pytest
 from cpatreaper.cli import main
 from cpatreaper.domain import SafetyError, now
 from cpatreaper.release import REQUIRED_GATES, check_release, require_release
+from cpatreaper.go_live import CONDITIONS, check_go_live
 
 def invoke(lab, monkeypatch, arguments):
     (lab.path / 'config.json').write_text(lab.settings.model_dump_json())
@@ -59,19 +60,44 @@ def evidence(lab):
 def test_release_register_checks_status_and_independence(lab):
     document = evidence(lab)
     assert not check_release(document, lab.settings)
-    for update in ({'status': 'PENDING'}, {'reviewer': 'Named owner'}, {'evidence': 'TBD'}):
+    for update in ({'status': 'PENDING'}, {'reviewer': 'Named owner'},
+                   {'reviewer': '  NAMED OWNER  '}, {'evidence': 'TBD'}):
         changed = deepcopy(document)
         changed['gates']['G01'].update(update)
         assert 'G01_not_verified' in check_release(changed, lab.settings)
     assert check_release({}, lab.settings)
+
+def cyber_evidence(lab):
+    return {'kind': 'cpatreaper-cyber-risk-808', 'target': lab.settings.target(),
+            'requested_by': 'requester', 'reviewed_at': now().isoformat(),
+            'conditions': {key: {'status': 'PASS', 'owner': 'Named SPE owner',
+                'reviewer': 'Independent Cyber reviewer',
+                'evidence_refs': ['evidence://independently-reviewed/example']}
+                for key in CONDITIONS}}
+
 
 def test_production_gate_requires_trusted_signatures(lab):
     document = evidence(lab)
     docfile, sigfile = (lab.path / 'release.json', lab.path / 'release-signatures.json')
     docfile.write_text(json.dumps(document))
     sigfile.write_text(json.dumps(lab.signatures(document)))
-    settings = lab.settings.model_copy(update={'deployment': 'production', 'release_evidence_file': str(docfile), 'release_signatures_file': str(sigfile)})
+    cyber_document = cyber_evidence(lab)
+    cyber_file, cyber_sigfile = lab.path / 'cyber-risk.json', lab.path / 'cyber-risk-signatures.json'
+    cyber_file.write_text(json.dumps(cyber_document))
+    cyber_sigfile.write_text(json.dumps(lab.signatures(cyber_document)))
+    settings = lab.settings.model_copy(update={'deployment': 'production',
+        'release_evidence_file': str(docfile), 'release_signatures_file': str(sigfile),
+        'cyber_risk_808_evidence_file': str(cyber_file),
+        'cyber_risk_808_signatures_file': str(cyber_sigfile)})
     require_release(settings)
+    cyber_document['conditions']['classic_pat_creation_splunk_alert']['status'] = 'BLOCKED'
+    cyber_file.write_text(json.dumps(cyber_document))
+    cyber_sigfile.write_text(json.dumps(lab.signatures(cyber_document)))
+    with pytest.raises(SafetyError, match='cyber_risk_808_gates_not_satisfied'):
+        require_release(settings)
+    cyber_document['conditions']['classic_pat_creation_splunk_alert']['status'] = 'PASS'
+    cyber_file.write_text(json.dumps(cyber_document))
+    cyber_sigfile.write_text(json.dumps(lab.signatures(cyber_document)))
     document['gates']['G01']['status'] = 'PENDING'
     docfile.write_text(json.dumps(document))
     sigfile.write_text(json.dumps(lab.signatures(document)))
@@ -92,3 +118,10 @@ def test_unconfirmed_release_example_is_blocked(lab):
     problems = check_release(json.loads(example.read_text()), lab.settings)
     assert 'release_dates_unconfirmed' in problems
     assert len([problem for problem in problems if problem.startswith('G')]) == 30
+
+
+def test_cyber_go_live_evidence_rejects_missing_and_unverified(lab):
+    document = cyber_evidence(lab)
+    assert check_go_live(document, lab.settings) == []
+    document['conditions']['rotation_90_day_capa']['status'] = 'NOT STARTED'
+    assert 'rotation_90_day_capa_not_accepted' in check_go_live(document, lab.settings)

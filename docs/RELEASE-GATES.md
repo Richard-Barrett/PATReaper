@@ -1,5 +1,19 @@
 # Release gates and lifecycle obligations
 
+## Production release gate
+
+```mermaid
+flowchart TD
+    Code[Code and CI evidence] --> Gate{All required gates met?}
+    Ops[Named responders and monitoring] --> Gate
+    Cyber[Cyber-approved policy and exceptions] --> Gate
+    Provider[Live API capability tests] --> Gate
+    Gate -->|No| Stop[No production mutation]
+    Gate -->|Yes| Signed[Independent release signatures]
+    Signed --> Deploy[Controlled deployment]
+```
+
+
 **NO-GO for production enforcement until actual independently reviewed evidence exists.** All 30 pre-release controls in the supplied example remain BLOCKED. These are requirement mappings, not claims of implementation acceptance. Go-live and migration-end dates are unconfirmed.
 
 Production mutation requires this record to match the target, be current, contain every required passing control, identify separate owner/reviewer and evidence, and have independent Cyber and Platform signatures. A populated field does not prove evidence authenticity; reviewers remain accountable.
@@ -57,3 +71,11 @@ Production mutation requires this record to match the target, be current, contai
 A release can prove readiness for a future deadline without falsely marking the future revocation complete. Schedule and exercise the mechanism, name the owner, then attach actual completion evidence when the obligation becomes due.
 
 Run `cpatreaper --config YOUR-CONFIG check-release config/release-gates.example.json`. It must fail until the target, dates and evidence are genuinely completed. The packaged example must never be used as a production attestation.
+
+## Additional release conditions when fine-grained governance is enabled
+
+Adding `fine_grained` to `token_types` is a scope expansion, not a documentation-only choice. Reconfirm GitHub's API contract/version for the actual enterprise, grant Organization `Personal access tokens` read/write to the installed App, reconcile inventory against native admin evidence, test `id` versus `token_id` and repository IDs, and update notices to say "organization access revoked". Record dual approval of a new target fingerprint, fresh database and signed policy; retain evidence of selective revocation with same-owner mixed PAT types. The original classic-only baseline must remain a separate approved operation.
+
+## Additional dated Cyber Risk-808 gate
+
+Production enforcement now requires **both** the existing Cyber/Platform-signed 30-gate release record and a separately signed `config/cyber-risk-808.example.json`-shaped record covering all six December 10 screenshot requirements plus the unresolved migration-planning assessment inventory scope question. The `reviewed_at` age cannot exceed 30 days. Every example starts BLOCKED; completeness checks never verify evidence authenticity. See [go-live evidence](GO-LIVE-EVIDENCE.md).

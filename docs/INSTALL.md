@@ -1,12 +1,27 @@
 # Installation and supported GitHub Enterprise modes
 
+## Installation sequence
+
+```mermaid
+flowchart TD
+    Target[Confirm product/account model] --> Mode[Select classic or opt-in fine-grained]
+    Mode --> App[Register App or approved GHES admin identity]
+    App --> Secrets[Inject secrets via approved store]
+    Secrets --> DB[Initialize target-bound DB]
+    DB --> Policy[Import independently signed policy]
+    Policy --> Doctor[Read-only doctor and scan]
+    Doctor --> Gate[Release evidence and approval]
+    Gate --> Enforce[Controlled enforcement]
+```
+
+
 ## 1. Identify the environment before granting write authority
 
 Record the real host/product/version, account model, enterprise slug, SSO configuration and organizations in scope. "GitHub 1.0" and "GitHub 2.0" are project labels, not API capability declarations.
 
 Cloud SAML mode reads organization credential authorizations and removes individual authorizations. It does not discover every classic token owned by an account, prevent account-level creation, or prove that enterprise-level/non-SSO access was blocked. GHES mode uses documented site-admin token operations. Its contract was compared with GHES 3.19 documentation, but no live GHES version has been certified in this delivery. Current EMU global destruction is not implemented.
 
-Start with disposable sandbox identities/tokens and require Cyber agreement on these limits. Never use a production token as a detection experiment or publish it to test a leak detector.
+Classic-only behavior is the default (`token_types: ["classic"]`). Opt-in fine-grained Cloud governance uses `token_types: ["classic", "fine_grained"]` or `["fine_grained"]`; GHES fine-grained is rejected by this adapter. The initial baseline remains classic-only. See [Token types](TOKEN-TYPES.md) and [Configuration](CONFIGURATION.md). Start with disposable sandbox identities/tokens and require Cyber agreement on these limits. Never use a production token as a detection experiment or publish it to test a leak detector.
 
 ## 2. Register the private GitHub App for Cloud SAML
 
@@ -14,7 +29,7 @@ An authorized organization or enterprise administrator registers the App through
 
 Set a real internal service/homepage URL. No user OAuth callback is used by this worker. Installation lifecycle webhooks are optional; when enabled, use the public HTTPS reverse-proxy URL ending `/hooks/github` and a strong random webhook secret. The webhook handler validates GitHub's HMAC signature and deduplicates delivery IDs. It never trusts a webhook to install an unknown organization or enable enforcement. Installation lifecycle notifications are not classic-PAT-creation webhooks.
 
-For observation, request **Organization permissions / Administration / Read-only**. For individually approved enforcement, upgrade to **Read and write** and have the installation administrator accept the permission change. Do not grant repository contents, packages, workflows, SCIM or Enterprise credentials merely because they sound relevant. GitHub's unavoidable Metadata permission is separate from those requests.
+For default **classic** observation, request **Organization permissions / Administration / Read-only**. For individually approved enforcement, upgrade to **Read and write** and have the installation administrator accept the permission change. If fine-grained PAT governance is explicitly approved, also request **Organization / Personal access tokens / Read-only** for inventory and **Read and write** for individual organization access revocation. This API uses GitHub App installation tokens, not a PAT. The reviewed App permission change must be accepted before probing. Do not grant repository contents, packages, workflows, SCIM or Enterprise credentials merely because they sound relevant. GitHub's unavoidable Metadata permission is separate from those requests.
 
 Install only into the approved organizations and record the App ID and installation IDs. An enterprise installation is not a substitute for each organization installation used here. The `organizations` configuration explicitly maps slug to installation ID; tokens are minted and cached separately for those installations. The implementation does not automatically expand scope to new installations.
 

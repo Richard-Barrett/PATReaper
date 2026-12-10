@@ -2,6 +2,9 @@
   "environment": "REPLACE-SANDBOX",
   "deployment": "lab",
   "mode": "cloud_saml",
+  "token_types": [
+    "classic"
+  ],
   "enterprise": "REPLACE-ENTERPRISE",
   "api_base": "https://api.github.com",
   "api_version": "2026-03-10",

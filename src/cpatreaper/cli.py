@@ -10,6 +10,7 @@ from cpatreaper.config import Settings
 from cpatreaper.demo import initialize
 from cpatreaper.domain import SafetyError, digest
 from cpatreaper.engine import baseline_plan, scan, submit_baseline
+from cpatreaper.go_live import check_go_live
 from cpatreaper.github import Provider, provider_for
 from cpatreaper.notifications import deliver
 from cpatreaper.release import check_release
@@ -28,7 +29,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     demo = sub.add_parser("demo-init", help="Create a NEW offline lab directory with disposable keys")
     demo.add_argument("--directory", default=".local")
-    for name in ("migrate", "status", "doctor", "notify", "target"):
+    for name in ("migrate", "status", "doctor", "notify", "target", "rotation-notify"):
         sub.add_parser(name)
     policy = sub.add_parser("policy-import")
     policy.add_argument("document")
@@ -55,6 +56,8 @@ def main() -> int:
     audit.add_argument("--output", required=True)
     release = sub.add_parser("check-release")
     release.add_argument("document")
+    cyber = sub.add_parser("check-go-live")
+    cyber.add_argument("document")
     pause = sub.add_parser("pause")
     pause.add_argument("--off", action="store_true")
     pause.add_argument("--subject", required=True)
@@ -76,6 +79,10 @@ def main() -> int:
                 return 0
             if args.command == "worker":
                 return run(settings, args.once)
+            if args.command == "check-go-live":
+                problems = check_go_live(read(args.document), settings)
+                print(json.dumps({"ready": not problems, "problems": problems}, indent=2))
+                return 1 if problems else 0
             if args.command == "check-release":
                 problems = check_release(read(args.document), settings)
                 print(json.dumps({"ready": not problems, "problems": problems}, indent=2))
@@ -90,6 +97,8 @@ def main() -> int:
                 result = {"digest": store.import_policy(read(args.document), read(args.signatures))}
             elif args.command == "notify":
                 result = deliver(settings, store)
+            elif args.command == "rotation-notify":
+                result = {"notices_created": store.notify_rotation_deadlines()}
             elif args.command == "audit-export":
                 store.export_jsonl(Path(args.output))
                 result = {"status": "exported", "sha256": digest(store.audit_export())}

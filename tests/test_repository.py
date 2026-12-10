@@ -19,7 +19,7 @@ def test_precommit_and_prepush_have_enforced_hooks():
     config = yaml.safe_load((ROOT / '.pre-commit-config.yaml').read_text())
     assert set(config['default_install_hook_types']) == {'pre-commit', 'pre-push'}
     hooks = {hook['id'] for repository in config['repos'] for hook in repository['hooks']}
-    assert {'repository-safety', 'ruff', 'core-typecheck', 'safety-tests', 'bandit'} <= hooks
+    assert {'repository-safety', 'cyber-risk-808', 'ruff', 'core-typecheck', 'safety-tests', 'bandit'} <= hooks
 
 def test_live_probe_never_invokes_mutation():
     tree = ast.parse((ROOT / 'scripts/enterprise_smoke.py').read_text())

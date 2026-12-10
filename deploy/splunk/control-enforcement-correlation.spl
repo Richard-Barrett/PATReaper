@@ -1,0 +1,7 @@
+index=<CYBER_APPROVED_INDEX> sourcetype="_json" source="cpatreaper"
+| spath path=event.type output=control_event
+| spath path=event.payload.run_id output=run_id
+| spath path=event.environment output=environment
+| search control_event IN ("scan_finished", "scan_failed", "action_uncertain", "action_confirmed_absent", "rotation_overdue")
+| stats latest(_time) as most_recent count by environment run_id control_event
+| sort -most_recent

@@ -1,0 +1,57 @@
+{
+  "kind": "cpatreaper-cyber-risk-808",
+  "target": "0000000000000000000000000000000000000000000000000000000000000000",
+  "requested_by": "REPLACE-REQUESTER",
+  "reviewed_at": null,
+  "conditions": {
+    "cleanup_12h_and_failure_alert": {
+      "requirement": "Two scheduled cleanup cycles and independent process-death page",
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence_refs": []
+    },
+    "classic_pat_creation_splunk_alert": {
+      "requirement": "Observed classic creation events ingested and alerted in Splunk",
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence_refs": []
+    },
+    "primary_secondary_ownership": {
+      "requirement": "Named SPE primary and acknowledged secondary, escalation drill",
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence_refs": []
+    },
+    "no_alternative_and_approved_vault": {
+      "requirement": "Vendor/IdP written alternative analysis, compensating controls, approved Akeyless",
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence_refs": []
+    },
+    "change_requests_and_sae": {
+      "requirement": "Approved change records, SAE review, authorized destructive cutover",
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence_refs": []
+    },
+    "rotation_90_day_capa": {
+      "requirement": "Accepted CAPA, rotation tracking and safe cutover evidence",
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence_refs": []
+    },
+    "assessment_inventory_scope": {
+      "requirement": "Written decision whether discovery inventory is migration planning scope",
+      "status": "BLOCKED",
+      "owner": null,
+      "reviewer": null,
+      "evidence_refs": []
+    }
+  }
+}

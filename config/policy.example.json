@@ -24,7 +24,8 @@
       "starts_at": "2026-12-05T00:00:00Z",
       "ends_at": "2026-12-12T00:00:00Z",
       "ticket": "REPLACE-APPROVED-CHANGE",
-      "accountable_owner": "REPLACE-NAMED-REVOCATION-OWNER"
+      "accountable_owner": "REPLACE-NAMED-REVOCATION-OWNER",
+      "token_type": "classic"
     }
   ]
 }

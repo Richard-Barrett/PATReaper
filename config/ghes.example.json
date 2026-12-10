@@ -2,6 +2,9 @@
   "environment": "REPLACE-SANDBOX",
   "deployment": "lab",
   "mode": "ghes",
+  "token_types": [
+    "classic"
+  ],
   "enterprise": "REPLACE-ENTERPRISE",
   "api_base": "https://github.example.invalid/api/v3",
   "api_version": "2022-11-28",

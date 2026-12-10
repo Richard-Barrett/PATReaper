@@ -1,0 +1,8 @@
+index=<CYBER_APPROVED_INDEX> sourcetype="cpatreaper:github:audit-bridge"
+| spath path=event.kind output=kind
+| spath path=event.batch_id output=batch_id
+| search kind="stream_batch_observed"
+| stats latest(_time) as last_batch_time dc(batch_id) as distinct_batch_count
+| eval age_seconds=now()-last_batch_time
+| eval needs_review=if(isnull(last_batch_time) OR age_seconds > <CYBER_APPROVED_MAX_LAG_SECONDS>, 1, 0)
+| table last_batch_time age_seconds distinct_batch_count needs_review

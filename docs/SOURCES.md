@@ -1,9 +1,24 @@
-# Primary documentation checked December 5, 2026
+# Primary documentation reviewed December 8, 2026
+
+## Evidence provenance
+
+```mermaid
+flowchart LR
+    Vendor[GitHub published contracts] --> Assumptions[Adapter assumptions]
+    Assumptions --> Sandbox[Sandbox validation]
+    Sandbox --> Record[Retained acceptance evidence]
+    Record --> Approval[Cyber acceptance]
+    Vendor --> Recheck[Periodic API version review]
+    Recheck --> Sandbox
+```
+
 
 The implementation uses public GitHub API contracts. These references are not written vendor approval for Lilly's actual account model, deployment version, migration tool or IdP connector.
 
 | Source | Contract used |
 | --- | --- |
+| https://docs.github.com/en/rest/orgs/personal-access-tokens?apiVersion=2026-03-10 | Fine-grained PAT listing, selected repositories and individual organization access revocation; GitHub App only |
+| https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/reviewing-and-revoking-personal-access-tokens-in-your-organization | Fine-grained organization-only revocation limits and persistent SSH keys |
 | https://docs.github.com/en/enterprise-cloud@latest/rest/orgs/orgs | Cloud SAML authorization list/delete; App authentication; organization Administration read/write; authorization ID versus token ID |
 | https://docs.github.com/en/enterprise-server@3.19/rest/enterprise-admin/users | GHES site-admin token inventory/deletion, classic PAT authentication and classic token marker |
 | https://docs.github.com/en/enterprise-cloud@latest/rest/enterprise-admin/credential-authorizations | Enterprise credential-type batch actions and EMU destruction; deliberately not implemented as an unverified global reset |

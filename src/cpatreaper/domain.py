@@ -46,7 +46,8 @@ class Credential(Strict):
     login: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$")
     scopes: tuple[str, ...] | None
     expires_at: datetime | None
-    effect: Literal["remove_organization_sso", "delete_pat", "simulation"]
+    effect: Literal["remove_organization_sso", "remove_organization_fine_grained", "delete_pat", "simulation"]
+    token_type: Literal["classic", "fine_grained"] = "classic"
 
     @field_validator("scopes")
     @classmethod
@@ -59,7 +60,9 @@ class Credential(Strict):
         return instant(value) if value is not None else None
 
     def identity(self) -> str:
-        return digest([self.organization.lower(), self.credential_id, self.token_id, self.owner_id])
+        core = [self.organization.lower(), self.credential_id, self.token_id, self.owner_id]
+        # Preserve existing classic identities while isolating fine-grained IDs.
+        return digest(core if self.token_type == "classic" else [self.token_type, *core])
 
 
 class ExceptionGrant(Strict):
@@ -67,6 +70,7 @@ class ExceptionGrant(Strict):
     owner_id: int = Field(gt=0, strict=True)
     organization: str = Field(min_length=1, max_length=100)
     token_id: int | None = Field(default=None, gt=0, strict=True)
+    token_type: Literal["classic", "fine_grained"] = "classic"
     user_wide: bool = False
     max_tokens: int = Field(default=1, ge=1, le=20)
     scopes: tuple[str, ...]
@@ -159,7 +163,8 @@ def evaluate(
     if baseline:
         return Decision(action="hold" if protected else "revoke", reason="approved_baseline_reset")
     matching = [grant for grant in policy.exceptions
-                if grant.owner_id == credential.owner_id
+                if grant.token_type == credential.token_type
+                and grant.owner_id == credential.owner_id
                 and grant.organization.lower() == credential.organization.lower()
                 and (grant.user_wide or grant.token_id == credential.token_id)]
     exact = [grant for grant in matching if grant.token_id is not None]
@@ -180,7 +185,8 @@ def evaluate(
             result = Decision(action="revoke", reason="token_outlives_exception")
             continue
         owner_tokens = {item.token_id for item in inventory
-                        if item.owner_id == grant.owner_id
+                        if item.token_type == grant.token_type
+                        and item.owner_id == grant.owner_id
                         and item.organization.lower() == grant.organization.lower()}
         if grant.user_wide and len(owner_tokens) > grant.max_tokens:
             # Do not arbitrarily choose which tokens to preserve.

@@ -63,3 +63,20 @@ def test_ci_checks_testclient_before_pytest():
     ci = (ROOT / ".github/workflows/ci.yml").read_text()
     assert ci.count("python -W error scripts/check_testclient.py") == 3
     assert (ROOT / "scripts/check_testclient.py").exists()
+
+
+def test_optional_aws_ingress_and_audit_contracts():
+    """AWS bridge must be separately installable and vulnerability-scanned."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    aws = project["project"]["optional-dependencies"]["aws"]
+    assert len(aws) == 1
+    dependency = Requirement(aws[0])
+    assert dependency.name.lower() == "boto3"
+    assert Version("1.44.22") in dependency.specifier
+    requirements = (ROOT / "requirements-aws.txt").read_text()
+    assert "-r requirements-postgres.txt" in requirements
+    assert "boto3>=1.44.22,<2" in requirements
+    ci = (ROOT / ".github/workflows/ci.yml").read_text()
+    assert "pip_audit -r requirements-aws.txt" in ci
+    assert "cpatreaper-audit-sqs" in project["project"]["scripts"]
+    assert "cpatreaper-operator" in project["project"]["scripts"]

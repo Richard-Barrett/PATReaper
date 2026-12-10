@@ -1,0 +1,49 @@
+# Optional Cyber-managed S3/SQS -> Splunk bridge.
+# Run ONLY after security review and an approved AWS workload-role setup.
+# Never build or run the AWS worker with the GitHub App/PAT credentials mounted.
+services:
+  audit-sqs:
+    profiles: ["audit-sqs-live"]
+    image: ${CPATREAPER_AWS_IMAGE:?Set an approved immutable image containing cpatreaper[aws]}
+    entrypoint: ["cpatreaper-audit-sqs"]
+    command:
+      - --queue-url
+      - ${CPATREAPER_SQS_URL:?Supply approved SQS URL}
+      - --bucket
+      - ${CPATREAPER_S3_BUCKET:?Supply approved S3 bucket}
+      - --prefix
+      - ${CPATREAPER_S3_PREFIX:?Supply approved S3 key prefix}
+      - --hec-url
+      - ${CPATREAPER_SPLUNK_HEC_URL:?Supply approved HEC HTTPS endpoint}
+      - --hec-secret-file
+      - /run/secrets/audit/splunk-hec
+      - --send
+      - --forever
+    user: "10001:10001"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    environment:
+      AWS_DEFAULT_REGION: ${CPATREAPER_AWS_REGION:?Supply approved region}
+    volumes:
+      - ${CPATREAPER_AUDIT_SECRETS_DIR:?Supply approved vault-injected HEC token directory}:/run/secrets/audit:ro
+  audit-sqs-probe:
+    profiles: ["audit-sqs-probe"]
+    image: ${CPATREAPER_AWS_IMAGE:?Set an approved immutable image containing cpatreaper[aws]}
+    entrypoint: ["cpatreaper-audit-sqs"]
+    command:
+      - --queue-url
+      - ${CPATREAPER_SQS_URL:?Supply approved SQS URL}
+      - --bucket
+      - ${CPATREAPER_S3_BUCKET:?Supply approved S3 bucket}
+      - --prefix
+      - ${CPATREAPER_S3_PREFIX:?Supply approved S3 key prefix}
+    user: "10001:10001"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      AWS_DEFAULT_REGION: ${CPATREAPER_AWS_REGION:?Supply approved region}

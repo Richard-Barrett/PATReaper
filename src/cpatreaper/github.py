@@ -108,13 +108,16 @@ class GitHubProvider:
         return max(1.0, delay)
 
     def request(self, method: str, path: str, installation: int = 0,
-                expected: tuple[int, ...] = (200,)) -> httpx.Response:
+                expected: tuple[int, ...] = (200,), payload: dict[str, str] | None = None) -> httpx.Response:
         url = self._url(path)
         token = self.token(installation)
         attempts = self.settings.read_retries + 1 if method == "GET" else 1
         for attempt in range(attempts):
             try:
-                response = self.client.request(method, url, headers=self._headers(token))
+                kwargs: dict[str, Any] = {"headers": self._headers(token)}
+                if payload is not None:
+                    kwargs["json"] = payload
+                response = self.client.request(method, url, **kwargs)
             except httpx.HTTPError as exc:
                 if method == "GET" and attempt + 1 < attempts:
                     self.sleep(float(2 ** attempt))
@@ -156,6 +159,40 @@ class GitHubProvider:
             url = response.links.get("next", {}).get("url")
         return rows
 
+    def _fine_grained_permissions(self, row: dict[str, Any], organization: str, installation: int) -> tuple[str, ...] | None:
+        """Type-specific, exact permissions including repository-selection boundaries."""
+        permissions = row.get("permissions")
+        selection = row.get("repository_selection")
+        if permissions is None or selection is None:
+            return None  # Policy holds an otherwise approved token with incomplete metadata.
+        if not isinstance(permissions, dict) or set(permissions) - {"organization", "repository"}:
+            raise SafetyError("fine_grained_permission_schema_error")
+        if selection not in {"all", "selected"}:
+            raise SafetyError("fine_grained_repository_selection_unknown")
+        values = ["repo_selection:" + selection]
+        for category, prefix in (("organization", "org"), ("repository", "repo")):
+            details = permissions.get(category, {})
+            if not isinstance(details, dict):
+                raise SafetyError("fine_grained_permission_schema_error")
+            for name, level in details.items():
+                if not isinstance(name, str) or not isinstance(level, str) or not name or not level:
+                    raise SafetyError("fine_grained_permission_schema_error")
+                values.append(f"{prefix}:{name}:{level}")
+        if selection == "selected":
+            # A permission approval for selected repositories must bind immutable repo IDs.
+            pat_id = row["id"]
+            if type(pat_id) is not int or pat_id <= 0:
+                raise SafetyError("fine_grained_pat_id_invalid")
+            repositories = self.pages(f"/orgs/{organization}/personal-access-tokens/{pat_id}/repositories?per_page=100", installation)
+            for repo in repositories:
+                repo_id = repo.get("id")
+                if type(repo_id) is not int or repo_id <= 0:
+                    raise SafetyError("fine_grained_repository_id_invalid")
+                values.append(f"repo_id:{repo_id}")
+        if len(values) != len(set(values)):
+            raise SafetyError("fine_grained_duplicate_permission_or_repository")
+        return tuple(sorted(values))
+
     def inventory(self) -> list[Credential]:
         result: list[Credential] = []
         try:
@@ -173,7 +210,11 @@ class GitHubProvider:
             else:
                 identities: dict[str, int] = {}
                 for org in self.settings.organizations:
-                    for row in self.pages(f"/orgs/{org.slug}/credential-authorizations?per_page=100", org.installation_id):
+                    if "classic" in self.settings.token_types:
+                        classic_rows = self.pages(f"/orgs/{org.slug}/credential-authorizations?per_page=100", org.installation_id)
+                    else:
+                        classic_rows = []
+                    for row in classic_rows:
                         kind = row.get("credential_type")
                         if not isinstance(kind, str):
                             raise SafetyError("credential_type_missing")
@@ -192,34 +233,54 @@ class GitHubProvider:
                             token_id=row["authorized_credential_id"], owner_id=identities[login.lower()],
                             login=login, scopes=row.get("scopes"),
                             expires_at=row.get("authorized_credential_expires_at"), effect="remove_organization_sso"))
+                    if "fine_grained" in self.settings.token_types:
+                        for row in self.pages(f"/orgs/{org.slug}/personal-access-tokens?per_page=100", org.installation_id):
+                            owner = row["owner"]
+                            result.append(Credential(
+                                organization=org.slug, credential_id=row["id"], token_id=row["token_id"],
+                                owner_id=owner["id"], login=owner["login"],
+                                scopes=self._fine_grained_permissions(row, org.slug, org.installation_id),
+                                expires_at=row.get("token_expires_at"),
+                                effect="remove_organization_fine_grained", token_type="fine_grained"))
         except (KeyError, TypeError, ValueError) as exc:
             raise SafetyError("inventory_schema_error") from exc
         seen: set[tuple[str, int]] = set()
         for credential in result:
-            key = (credential.organization.lower(), credential.credential_id)
+            key = (credential.organization.lower(), credential.token_type, credential.credential_id)
             if key in seen:
                 raise SafetyError("duplicate_inventory_record")
             seen.add(key)
         return result
 
     def revoke(self, credential: Credential) -> str | None:
+        if credential.token_type not in self.settings.token_types:
+            raise SafetyError("credential_token_type_not_enabled")
+        method, payload = "DELETE", None
         if self.settings.mode == "ghes":
             installation = 0
             path = f"/admin/tokens/{credential.token_id}"
-            if credential.effect != "delete_pat" or credential.organization != self.settings.enterprise:
+            if credential.token_type != "classic" or credential.effect != "delete_pat" or credential.organization != self.settings.enterprise:
                 raise SafetyError("credential_effect_mismatch")
         else:
             installation = next((org.installation_id for org in self.settings.organizations
                                  if org.slug.lower() == credential.organization.lower()), 0)
-            if not installation or credential.effect != "remove_organization_sso":
+            if not installation:
                 raise SafetyError("credential_effect_mismatch")
-            path = f"/orgs/{credential.organization}/credential-authorizations/{credential.credential_id}"
-        if self.settings.is_protected(credential.token_id):
+            if credential.token_type == "classic" and credential.effect == "remove_organization_sso":
+                path = f"/orgs/{credential.organization}/credential-authorizations/{credential.credential_id}"
+            elif credential.token_type == "fine_grained" and credential.effect == "remove_organization_fine_grained":
+                # GitHub's pat_id identifies the organization-scoped grant (inventory id),
+                # not token_id. The separate token_id is used for exception matching.
+                path = f"/orgs/{credential.organization}/personal-access-tokens/{credential.credential_id}"
+                method, payload = "POST", {"action": "revoke"}
+            else:
+                raise SafetyError("credential_effect_mismatch")
+        if self.settings.is_protected(credential.token_id, credential.token_type):
             raise SafetyError("protected_credential_requires_cutover")
         if self.remaining.get(installation, 0) < self.settings.min_rate_remaining:
             raise SafetyError("rate_budget_not_proven")
-        response = self.request("DELETE", path, installation, expected=(204, 404))
-        # Neither 204 nor 404 is proof of absence; the engine re-inventories.
+        response = self.request(method, path, installation, expected=(204, 404), payload=payload)
+        # Neither a successful submission nor 404 is proof of absence; re-inventory.
         return response.headers.get("x-github-request-id")
 
 

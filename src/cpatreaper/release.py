@@ -7,6 +7,7 @@ from typing import Any
 
 from cpatreaper.config import Settings
 from cpatreaper.domain import SafetyError, instant, now
+from cpatreaper.go_live import check_go_live
 from cpatreaper.security import verify
 
 REQUIRED_GATES = tuple(f"G{index:02}" for index in range(1, 31))
@@ -35,7 +36,7 @@ def check_release(document: dict[str, Any], settings: Settings) -> list[str]:
             valid = all(isinstance(gate.get(field), str) and bool(gate[field].strip())
                         and not any(word in gate[field].upper() for word in ("TBD", "REPLACE", "CONFIRM", "UNKNOWN"))
                         for field in ("owner", "reviewer", "evidence"))
-            valid = valid and gate["owner"] != gate["reviewer"]
+            valid = valid and gate["owner"].strip().casefold() != gate["reviewer"].strip().casefold()
         if not valid:
             problems.append(key + "_not_verified")
     return problems
@@ -51,3 +52,10 @@ def require_release(settings: Settings) -> None:
     verify(document, signatures, settings)
     if check_release(document, settings):
         raise SafetyError("release_gates_not_satisfied")
+    if not settings.cyber_risk_808_evidence_file or not settings.cyber_risk_808_signatures_file:
+        raise SafetyError("cyber_risk_808_evidence_missing")
+    cyber_document = json.loads(Path(settings.cyber_risk_808_evidence_file).read_text())
+    cyber_signatures = json.loads(Path(settings.cyber_risk_808_signatures_file).read_text())
+    verify(cyber_document, cyber_signatures, settings)
+    if check_go_live(cyber_document, settings):
+        raise SafetyError("cyber_risk_808_gates_not_satisfied")
