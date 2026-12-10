@@ -1,7 +1,10 @@
 """REAL PostgreSQL integration. Missing service is a skip locally and a CI failure."""
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 import os
 import pytest
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy import inspect, select, text
 from sqlalchemy.engine import make_url
 from cpatreaper import schema
@@ -35,8 +38,13 @@ def postgres(lab):
 def test_migration_is_repeatable_and_schema_complete(postgres):
     postgres.migrate()
     assert set(schema.metadata.tables) <= set(inspect(postgres.engine).get_table_names())
+    # Match the head defined by the migration scripts, not a stale literal revision.
+    config = Config()
+    config.set_main_option("script_location", str(Path(schema.__file__).parent / "migrations"))
+    current_head = ScriptDirectory.from_config(config).get_current_head()
+    assert current_head is not None
     with postgres.engine.connect() as connection:
-        assert connection.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0002'
+        assert connection.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == current_head
 
 def test_postgresql_advisory_worker_lock(postgres):
     with postgres.lock('worker'):
