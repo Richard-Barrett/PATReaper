@@ -15,6 +15,7 @@ flowchart LR
 
 This delivery is a runnable source repository, not a claim that Lilly's compensating controls are approved or that all original acceptance items have been completed.
 
+- **Public repository disclosure:** The GitHub repository is currently public. Do not commit internal risk acceptance evidence, personal contact details, actual corporate endpoint inventories, vault paths, policy signatures or screenshots. Host sensitive approval records in an access-controlled enterprise system and have security approve repository visibility before publishing these changes.
 - **Remote publication:** a public `Richard-Barrett/PATReaper` repository currently exists, but this documentation/feature patch has not been pushed through the read-only integration. App registration, real installation and production acceptance are not demonstrated. Confirm repository visibility and approved sharing policy with the owner.
 - **Platform coverage:** Classic-only Cloud SAML inventory/action covers the configured organizations' visible authorizations. It cannot prove no unauthorized PAT exists globally or enterprise-only access is disabled. GHES operations require a site-admin classic token. EMU enterprise-wide discovery/destruction/completion is not implemented. Do not silently extend tested contracts to a different product/version.
 - **Fine-grained opt-in:** only approved organization-member PAT grants visible via the GitHub App organization API. Requires `Personal access tokens` read/write permission, new target-bound database and signatures. A `204` may only indicate organization access was revoked. Pending approvals, enterprise-wide credentials and persistent SSH keys are not guaranteed covered; GHES fine-grained mode is rejected.
@@ -28,3 +29,7 @@ This delivery is a runnable source repository, not a claim that Lilly's compensa
 - **Residual risk:** polling leaves a window, and stopping unsafe deletion during failures does not revoke GitHub access by itself. Independent monitoring and preapproved containment are required. No zero-exposure guarantee is made.
 
 **Disposition:** suitable for installation and controlled sandbox testing within the documented modes; production enforcement remains gated on external release evidence and live acceptance. This is not rated 10/10 production-complete.
+
+## December 10 go-live blockers remain external
+
+The new source changes do **not** prove an approved host, two real scheduled cleanup runs, external heartbeat paging, full classic creation events, Cyber S3-to-Splunk ingestion, named secondary acknowledgment, written GitHub/IdP no-alternative response, Akeyless custody, SAE/change approval, completed CAPA or the unresolved inventory scope decision. Each has an explicit **BLOCKED** example and signed go-live evidence requirement. The conservative audit bridge sends ambiguous `oauth_access.create` as **possible**, not confirmed, classic creations. No universal classic-creation coverage is promised; see [source-event limitations](GITHUB-AUDIT-SPLUNK.md).

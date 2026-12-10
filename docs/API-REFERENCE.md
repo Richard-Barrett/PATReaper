@@ -48,3 +48,7 @@ sequenceDiagram
 ## API troubleshooting
 
 `401`/`403` against PATReaper is a caller identity/role issue. `403` from GitHub inventory may indicate missing App permissions, organization installation or scope. Always distinguish which system returned the error and record non-secret request IDs. When a queued job fails, inspect durable job/run status and independent notifications rather than treating HTTP `202` as execution success.
+
+## Credential-rotation evidence APIs (Cyber Risk-808)
+
+`POST /v1/rotations` (operator) accepts the bounded `RotationObligation` model: a non-secret reference, purpose, owner, change ticket and issued/due dates at most 90 days apart. `GET /v1/rotations` (viewer) returns recent protected records. `POST /v1/rotations/{id}/evidence` (operator) records a real cutover evidence reference and sets `pending_review`; `POST /v1/rotations/{id}/verify` (Cyber role) requires an independent reviewer and marks verified. Unreviewed or overdue obligations generate metrics and notices. All operations are audited. See [rotation CAPA](CAPA-ROTATION-90D.md).

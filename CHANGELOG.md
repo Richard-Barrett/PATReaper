@@ -23,3 +23,18 @@ flowchart LR
 Installable Python application and private-repository publication helper; Cloud SAML App adapter, explicit GHES administrative adapter and offline simulator; dual-signed policies and baseline plans; bounded verified enforcement; PostgreSQL/Alembic schema and durable worker; OIDC control API and authenticated event receivers; transactional webhook/Splunk notification delivery; readiness/metrics; local hooks and pinned-action CI/release workflows; offline/contract and PostgreSQL integration tests; installation, acceptance and incident documentation.
 
 This release does not assert a completed remote publication, real App installation, live tenant cleanup or production acceptance. See the validation evidence for actual executed checks.
+
+## Unreleased - Cyber Risk-808 go-live engineering controls (2026-12-10)
+
+- Add production 12-hour UTC schedule requirement, heartbeat and independent missed/stuck/overdue scan metrics.
+- Add conservative, opt-in GitHub S3 audit classifier/HEC bridge and Splunk searches; fine-grained creation is not mislabeled classic.
+- Add 90-day rotation-obligation registry with PostgreSQL migration, notices, and independent Cyber review.
+- Add seven condition-specific signed go-live evidence gates, external hosting/vault/change/CAPA/scope runbooks, and expanded regression suite.
+- No production deployment, real GitHub revocation or external evidence signoff is claimed.
+
+## Unreleased - Automated operator handoff and resilient Cyber ingestion (2026-12-10)
+
+- Add a `cpatreaper-operator` CLI for private BLOCKED evidence packets, local configuration and database preflight, externally restricted metrics probes, sanitized runtime observations and explicitly ticketed synthetic Splunk/pager drills.
+- Add optional `cpatreaper-audit-sqs` with AWS workload identity, S3 bucket/prefix allowlisting, bounded gzip/JSON parsing, Splunk HEC batching, at-least-once delivery and acknowledgement only after all HEC requests succeed; no native classic PAT event guarantee is implied.
+- Add separately deployed and reviewed AWS worker/role guidance, optional AWS dependency scanning, external monitoring and Alertmanager templates, independent paging and operator handoff runbooks. Protect read-only defaults, signing gates and classic-only default governance.
+- Add offline contract tests and installed CLI smoke checks. Production deployment, Akeyless provenance, actual Splunk event delivery and independent approvals remain **unverified and required**.

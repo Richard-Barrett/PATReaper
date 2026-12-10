@@ -79,3 +79,13 @@ Review/rotate any retained IAM SCIM token every 90 days, with a tested connector
 Use dedicated PostgreSQL per environment, tested verified-TLS connections, encryption/backups, audited least-privilege roles and reviewed Alembic migrations. The current first revision creates the schema; it is not evidence of a successful production upgrade or restore. Audit/snapshot retention must be implemented through an approved data-retention job; no automatic retention deletion is enabled in this release.
 
 After restore, verify target binding, policy signatures/monotonic versions, external audit anchors and remote GitHub state. Do not replay stale baseline approvals. Stored snapshots can contain personal identifiers and token metadata even though they exclude token values; restrict and retain them appropriately.
+
+## Cyber Risk-808 production control changes
+
+Production-enforcement configuration requires `scan_interval_seconds: 43200` (UTC midnight/noon by default), an independent primary/secondary `operations_owners` record, and current Cyber Risk-808 and 30-gate signed evidence. Use `config/cloud.production.example.json` as the read-only starting profile.
+
+Worker liveness is persisted independently every 30 seconds (configurable) even during a long GitHub scan. Monitor `/metrics` from a separate service and deploy `deploy/prometheus-alerts.yaml`: heartbeat stale, missed scheduled bucket, no verified enforcement, stuck run, uncertain revocation, outbox failure and 90-day rotation overdue have distinct alerts. Never use only `/healthz` as proof the cleanup job is working. See [12-hour deployment](DEPLOYMENT-12H.md).
+
+Cyber's S3 stream is NOT the application's outgoing HEC event stream. The opt-in `cpatreaper-audit-bridge` command or `scripts/forward_github_audit.py` classifies GitHub native files; [GitHub/Splunk](GITHUB-AUDIT-SPLUNK.md) explains the fact that GitHub's `personal_access_token.create` is fine-grained, whereas classic events need `oauth_access.create` type evidence.
+
+Track SCIM and migration obligations through `POST /v1/rotations`, evidence submission and independent Cyber verification. `cpatreaper --config CONFIG rotation-notify` publishes notices without any GitHub mutation. See [90-day CAPA](CAPA-ROTATION-90D.md) and [Cyber evidence](GO-LIVE-EVIDENCE.md).

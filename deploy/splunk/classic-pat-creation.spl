@@ -1,0 +1,10 @@
+index=<CYBER_APPROVED_INDEX> sourcetype="cpatreaper:github:audit"
+| spath path=event.classification output=classification
+| spath path=event.event_id output=event_id
+| spath path=event.actor output=actor
+| spath path=event.organization output=organization
+| spath path=event.event_action output=github_action
+| where classification IN ("confirmed_classic_creation", "possible_classic_creation")
+| dedup event_id
+| eval certainty=if(classification=="confirmed_classic_creation", "confirmed_classic", "requires_cyber_validation")
+| table _time event_id github_action certainty actor organization

@@ -210,3 +210,35 @@ def test_unexpected_exception_cannot_echo_or_reraise_sensitive_body(lab, monkeyp
     assert response.status_code == 500
     assert response.json() == {'error': 'internal_error_see_control_health'}
     assert 'sensitive' not in response.text
+
+
+def test_rotation_api_requires_independent_cyber_review(lab, api):
+    client, app = api
+    t = now()
+    document = {"id": "provisioning-rotation-001",
+        "token_reference": "approved-reference:iamSCIM001", "token_type": "scim",
+        "purpose": "provisioning", "owner_subject": "iam-provisioning-owner",
+        "change_ticket": "CHG-ROT-2026", "issued_at": (t - timedelta(days=80)).isoformat(),
+        "due_at": (t + timedelta(days=10)).isoformat()}
+    assert client.post('/v1/rotations', json=document).status_code == 401
+    assert client.post('/v1/rotations', headers=auth(lab), json=document).status_code == 201
+    assert len(client.get('/v1/rotations', headers=auth(lab)).json()) == 1
+    assert client.post('/v1/rotations/provisioning-rotation-001/evidence',
+        headers=auth(lab), json={'evidence': 'CHG-ROT-2026-verified-replacement'}).status_code == 200
+    assert client.post('/v1/rotations/provisioning-rotation-001/verify',
+        headers=auth(lab)).status_code == 403
+    app.state.authentication.authenticate = lambda _: ('cyber-independent', {'cyber', 'viewer'})
+    assert client.post('/v1/rotations/provisioning-rotation-001/verify',
+        headers=auth(lab)).json()['status'] == 'verified'
+    assert client.get('/v1/status', headers=auth(lab)).json()['rotation_overdue_count'] == 0
+
+
+def test_metrics_separately_track_worker_and_schedule(lab, api):
+    client, _ = api
+    first = client.get('/metrics').text
+    assert 'cpatreaper_worker_healthy 0' in first
+    assert 'cpatreaper_enforcement_overdue 1' in first
+    lab.store.heartbeat_worker()
+    second = client.get('/metrics').text
+    assert 'cpatreaper_worker_healthy 1' in second
+    assert 'cpatreaper_scan_interval_seconds ' in second

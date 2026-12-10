@@ -17,6 +17,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from cpatreaper import __version__, schema as s
 from cpatreaper.config import Settings
 from cpatreaper.domain import SafetyError, Strict, now
+from cpatreaper.lifecycle import RotationObligation
 from cpatreaper.engine import submit_baseline
 from cpatreaper.security import Authenticator, secret_file, validate_hmac
 from cpatreaper.store import Store
@@ -103,6 +104,10 @@ class Finding(Strict):
     classification: str = Field(pattern=r"^confirmed_compromise$")
 
 
+class RotationEvidenceRequest(Strict):
+    evidence: str = Field(min_length=12, max_length=1000)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.load()
     store = Store(settings)
@@ -181,12 +186,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def metrics() -> PlainTextResponse:
         try:
             status = store.status()
-            metrics_values = {"ready": int(status["ready"]), "enforcement_healthy": int(status["enforcement_healthy"]),
-                "last_scan_age_seconds": status["last_scan_age_seconds"] if status["last_scan_age_seconds"] is not None else -1,
+            metrics_values = {
+                "ready": int(status["ready"]),
+                "enforcement_healthy": int(status["enforcement_healthy"]),
+                "worker_healthy": int(status["worker_healthy"]),
+                "worker_heartbeat_age_seconds": status["worker_heartbeat_age_seconds"] if status["worker_heartbeat_age_seconds"] is not None else -1,
+                "scheduled_scan_overdue": int(status["scheduled_scan_overdue"]),
+                "last_scheduled_enqueue_age_seconds": status["last_scheduled_enqueue_age_seconds"] if status["last_scheduled_enqueue_age_seconds"] is not None else -1,
+                "enforcement_overdue": int(status["enforcement_overdue"]),
+                "scan_interval_seconds": status["scan_interval_seconds"],
                 "last_enforcement_age_seconds": status["last_enforcement_age_seconds"] if status["last_enforcement_age_seconds"] is not None else -1,
-                "pending_notifications": status["pending_notifications"], "dead_notifications": status["dead_notifications"],
+                "pending_notifications": status["pending_notifications"],
+                "dead_notifications": status["dead_notifications"],
                 "oldest_notification_age_seconds": status["oldest_notification_age_seconds"],
-                "unresolved_actions": status["unresolved_actions"]}
+                "unresolved_actions": status["unresolved_actions"],
+                "running_job_age_seconds": status["running_job_age_seconds"] if status["running_job_age_seconds"] is not None else 0,
+                "job_stuck": int(status["job_stuck"]),
+                "rotation_overdue_count": status["rotation_overdue_count"],
+                "rotation_pending_review_count": status["rotation_pending_review_count"],
+            }
             text = "".join(f"cpatreaper_{key} {value}\n" for key, value in metrics_values.items())
             return PlainTextResponse(text)
         except Exception:
@@ -201,6 +219,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def status(identity: tuple[str, set[str]] = Depends(principal)) -> dict[str, Any]:
         require(identity, "viewer")
         return store.status()
+
+    @app.post("/v1/rotations", status_code=201)
+    def register_rotation(payload: RotationObligation,
+                          identity: tuple[str, set[str]] = Depends(principal)) -> dict[str, str]:
+        subject = require(identity, "operator")
+        return {"id": store.register_rotation(payload.model_dump(mode="json"), subject),
+                "status": "active"}
+
+    @app.post("/v1/rotations/{identifier}/evidence")
+    def rotation_evidence(identifier: str, payload: RotationEvidenceRequest,
+                          identity: tuple[str, set[str]] = Depends(principal)) -> dict[str, str]:
+        subject = require(identity, "operator")
+        store.submit_rotation_evidence(identifier, subject, payload.evidence)
+        return {"id": identifier, "status": "pending_review"}
+
+    @app.post("/v1/rotations/{identifier}/verify")
+    def rotation_verify(identifier: str,
+                        identity: tuple[str, set[str]] = Depends(principal)) -> dict[str, str]:
+        subject = require(identity, "cyber")
+        store.verify_rotation(identifier, subject)
+        return {"id": identifier, "status": "verified"}
 
     @app.get("/v1/{collection}")
     def listing(collection: str, limit: int = 100, identity: tuple[str, set[str]] = Depends(principal)) -> list[dict[str, Any]]:

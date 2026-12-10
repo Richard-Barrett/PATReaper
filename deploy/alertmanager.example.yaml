@@ -1,0 +1,18 @@
+# EXAMPLE ONLY: SPE must substitute an approved internal paging relay and route
+# using the real on-call service. No credentials/recipient IDs are committed.
+route:
+  receiver: spe-oncall
+  group_by: [alertname]
+  group_wait: 15s
+  group_interval: 3m
+  repeat_interval: 4h
+  routes:
+    - receiver: spe-oncall
+      matchers:
+        - 'severity="critical"'
+receivers:
+  - name: spe-oncall
+    webhook_configs:
+      - url: 'https://paging-relay.example.invalid/REPLACE_WITH_APPROVED_ROUTE'
+        send_resolved: true
+inhibit_rules: []

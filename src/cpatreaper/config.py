@@ -39,6 +39,24 @@ class Destination(Strict):
     _https = field_validator("url")(https)
 
 
+class OperationsOwners(Strict):
+    """Configured escalation identities are NOT proof the people accepted ownership."""
+
+    primary_subject: str = Field(min_length=3, max_length=200)
+    secondary_subject: str = Field(min_length=3, max_length=200)
+    runbook_url: str
+
+    _https = field_validator("runbook_url")(https)
+
+    @model_validator(mode="after")
+    def independent_owners(self) -> OperationsOwners:
+        if (self.primary_subject.strip().casefold() == self.secondary_subject.strip().casefold()
+                or any("REPLACE" in value.upper() or "TBD" in value.upper()
+                       for value in (self.primary_subject, self.secondary_subject))):
+            raise ValueError("distinct_confirmed_owners_required")
+        return self
+
+
 class Settings(Strict):
     environment: str = Field(pattern=r"^[A-Za-z0-9_-]{1,80}$")
     deployment: Literal["lab", "production"] = "lab"
@@ -63,6 +81,12 @@ class Settings(Strict):
     protected_token_ids: tuple[int, ...] = ()
     protected_fine_grained_token_ids: tuple[int, ...] = ()
     scan_interval_seconds: int = Field(default=300, ge=30, le=86400)
+    # UTC epoch-aligned schedule: 43200 seconds fires at 00:00 and 12:00 UTC.
+    schedule_offset_seconds: int = Field(default=0, ge=0, le=86399)
+    scheduled_scan_grace_seconds: int = Field(default=900, ge=60, le=3600)
+    heartbeat_interval_seconds: int = Field(default=30, ge=5, le=120)
+    heartbeat_timeout_seconds: int = Field(default=180, ge=30, le=900)
+    operations_owners: OperationsOwners | None = None
     max_inventory_age_seconds: int = Field(default=300, ge=10, le=900)
     max_revocations: int = Field(default=25, ge=1, le=10000)
     max_revocation_fraction: float = Field(default=0.1, gt=0, le=1)
@@ -84,6 +108,8 @@ class Settings(Strict):
     security_finding_secret_file: str | None = None
     release_evidence_file: str | None = None
     release_signatures_file: str | None = None
+    cyber_risk_808_evidence_file: str | None = None
+    cyber_risk_808_signatures_file: str | None = None
 
     _https = field_validator("api_base")(https)
 
@@ -94,6 +120,10 @@ class Settings(Strict):
 
     @model_validator(mode="after")
     def validate_settings(self) -> Settings:
+        if self.schedule_offset_seconds >= self.scan_interval_seconds:
+            raise ValueError("schedule_offset_must_be_less_than_interval")
+        if self.heartbeat_timeout_seconds < self.heartbeat_interval_seconds * 2:
+            raise ValueError("heartbeat_timeout_too_short")
         if not self.token_types or len(set(self.token_types)) != len(self.token_types):
             raise ValueError("token_types_must_be_unique_and_nonempty")
         if self.mode == "ghes" and "fine_grained" in self.token_types:
@@ -120,6 +150,13 @@ class Settings(Strict):
                 raise ValueError("development_features_forbidden_in_production")
             if not all((self.oidc_issuer, self.oidc_audience, self.oidc_jwks_url)):
                 raise ValueError("production_oidc_required")
+            if self.mutations_enabled and self.scan_interval_seconds != 43200:
+                raise ValueError("cyber_risk_808_requires_twelve_hour_schedule")
+            if self.mutations_enabled and not all((self.cyber_risk_808_evidence_file,
+                                                   self.cyber_risk_808_signatures_file)):
+                raise ValueError("cyber_risk_808_signed_evidence_required")
+            if self.mutations_enabled and self.operations_owners is None:
+                raise ValueError("confirmed_primary_and_secondary_owners_required")
             if self.mutations_enabled and not all((self.release_evidence_file, self.release_signatures_file)):
                 raise ValueError("production_release_evidence_required")
         if any((self.oidc_issuer, self.oidc_audience, self.oidc_jwks_url)) and not all(

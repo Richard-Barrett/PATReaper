@@ -1,0 +1,10 @@
+# Separate Cyber-sidecar image based on a previously reviewed PATReaper runtime.
+# BUILD ARG MUST BE AN IMMUTABLE, TRUSTED IMAGE DIGEST (NOT latest).
+ARG CPATREAPER_BASE_IMAGE
+FROM ${CPATREAPER_BASE_IMAGE}
+USER root
+RUN python -m pip install --no-cache-dir 'boto3>=1.44.22,<2' \
+    && python -m pip check
+USER 10001:10001
+ENTRYPOINT ["cpatreaper-audit-sqs"]
+CMD ["--help"]

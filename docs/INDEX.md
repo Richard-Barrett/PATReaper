@@ -29,6 +29,15 @@ flowchart TD
 | On-call and break-glass response | [Incident response](INCIDENT-RESPONSE.md), [security policy](../SECURITY.md) |
 | Verify change safety | [Acceptance tests](ACCEPTANCE-TESTS.md), [validation status](VALIDATION.md), [release gates](RELEASE-GATES.md) |
 | GitHub Actions and updates | [CI/CD](CI-CD.md), [CI troubleshooting](CI-TROUBLESHOOTING.md), [upgrading](UPGRADING.md) |
+| Cyber Risk-808 screenshot requirements | [Go-live acceptance mapping](CYBER-RISK-808.md), [signed evidence](GO-LIVE-EVIDENCE.md) |
+| 12-hour managed cleanup and paging | [Production schedule and heartbeat](DEPLOYMENT-12H.md), [incident response](INCIDENT-RESPONSE.md) |
+| GitHub native events / S3 / Splunk | [Audit source and SIEM guide](GITHUB-AUDIT-SPLUNK.md) |
+| Akeyless and no-alternative proof | [Vault delivery](APPROVED-SECRETS.md), [vendor endpoint matrix](NO-ALTERNATIVE-ATTESTATION.md) |
+| SAE and scope decision | [Change request package](CHANGE-REQUEST-PACKAGE.md), [assessment inventory scope](SCOPE-DECISION.md) |
+| 90-day SCIM/migration CAPA | [Lifecycle evidence and rotation](CAPA-ROTATION-90D.md) |
+| Generate private SPE/Cyber/SAE/IAM handoff | [Copy/paste handoff recipes](HANDOFF-RECIPES.md), [external readiness](EXTERNAL-READINESS.md) |
+| Go-live accountability tracker | [External acceptance tracker](EXTERNAL-ACCEPTANCE-TRACKER.md) |
+| Production S3/SQS audit intake | [S3/SQS operations](S3-SQS-OPERATIONS.md), [GitHub native audit](GITHUB-AUDIT-SPLUNK.md) |
 | Publication and source references | [Publish](PUBLISH.md), [sources](SOURCES.md) |
 
 The CI postmortems in `CI-SECURITY-HOTFIX.md` and `CI-TESTCLIENT-FOLLOWUP.md` are historical context. The test report in `evidence/` records historical execution, **not** current release proof.
