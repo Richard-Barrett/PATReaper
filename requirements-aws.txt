@@ -1,0 +1,3 @@
+# Optional AWS S3/SQS audit bridge; installed only in the isolated approved worker.
+-r requirements-postgres.txt
+boto3>=1.44.22,<2

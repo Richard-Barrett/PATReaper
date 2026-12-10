@@ -1,40 +1,69 @@
-# Route through an INDEPENDENT Alertmanager/paging service to named SPE responders.
-# The production-enforcement label filter belongs in deployment scrape configuration.
+# EXTERNAL Prometheus/Alertmanager deployment is required. Apply to a monitored
+# production target only; SPE/Cyber must configure actual pager receivers.
+# Thresholds rely on metrics computed using each deployment's schedule config.
 groups:
   - name: cpatreaper
     rules:
       - alert: CPATReaperMonitoringAbsent
-        expr: absent_over_time(cpatreaper_ready[10m])
+        expr: absent_over_time(cpatreaper_ready[5m])
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: CPATReaper monitoring is absent; control state is unknown
-      - alert: CPATReaperEnforcementUnhealthy
-        expr: cpatreaper_enforcement_healthy == 0
+          summary: PATReaper metrics feed unavailable; monitoring blind
+      - alert: CPATReaperWorkerMissingOrStale
+        expr: cpatreaper_worker_healthy == 0 or cpatreaper_worker_heartbeat_age_seconds < 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Cleanup worker heartbeat has stopped; page SPE without waiting 12 hours
+      - alert: CPATReaperScheduledScanMissed
+        expr: cpatreaper_scheduled_scan_overdue == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Required 12-hour UTC scan has not been queued within grace period
+      - alert: CPATReaperEnforcementOverdue
+        expr: cpatreaper_enforcement_overdue == 1 or cpatreaper_enforcement_healthy == 0
         for: 5m
         labels:
           severity: critical
         annotations:
-          summary: No current proven enforcement cycle; investigate immediately
-      - alert: CPATReaperEnforcementStale
-        expr: cpatreaper_last_enforcement_age_seconds > 660 or cpatreaper_last_enforcement_age_seconds < 0
+          summary: No current verified token enforcement; investigate immediately
+      - alert: CPATReaperJobStuck
+        expr: cpatreaper_job_stuck == 1
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: Enforcement is stale or has never completed
+          summary: Cleanup job exceeded its bounded execution time
       - alert: CPATReaperNotificationDeadLetter
         expr: cpatreaper_dead_notifications > 0 or cpatreaper_oldest_notification_age_seconds > 300
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: Audit or owner notification delivery requires recovery
+          summary: Audit/notification outbox requires intervention
       - alert: CPATReaperUncertainRevocation
         expr: cpatreaper_unresolved_actions > 0
         for: 5m
         labels:
           severity: critical
         annotations:
-          summary: Provider outcome is not verified; do not blindly replay a baseline
+          summary: GitHub revocation cannot be confirmed; do not blindly replay
+      - alert: CPATReaperRotationOverdue
+        expr: cpatreaper_rotation_overdue_count > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Ninety-day credential rotation overdue or evidence not independently verified
+      - alert: CPATReaperRotationEvidenceAwaitingCyber
+        expr: cpatreaper_rotation_pending_review_count > 0
+        for: 24h
+        labels:
+          severity: warning
+        annotations:
+          summary: Submitted token-rotation evidence awaits independent Cyber review

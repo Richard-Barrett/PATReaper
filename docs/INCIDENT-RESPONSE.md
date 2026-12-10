@@ -44,3 +44,7 @@ Before resuming, the incident commander/Cyber reviewer confirms inventory comple
 ## Post-incident review
 
 Retain a timeline of creation/authorization/use detection, first observable inventory, policy decision, action submission, confirmed removal, owner notification, pager acknowledgement and remediation. Measure latency against the agreed objective. Review both classic and fine-grained credential effects only if fine-grained governance was explicitly enabled.
+
+## Cyber Risk-808 operational response
+
+Page the **confirmed** primary and secondary SPE responders from independent monitoring, not an alert generated only by the stopped worker. Investigate `worker_healthy`, `scheduled_scan_overdue`, `enforcement_overdue`, `job_stuck` and notification delivery separately. A heartbeat may remain fresh while a GitHub call hangs; a stuck job triggers its own alert. A paused or failed enforcement control does **not** disable GitHub token access. Have Cyber preauthorize safe containment. See [production monitoring](DEPLOYMENT-12H.md).

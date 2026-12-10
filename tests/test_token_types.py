@@ -204,6 +204,7 @@ def test_migration_backfills_old_compromise_findings_as_classic(tmp_path):
     from pathlib import Path
     from alembic import command
     from alembic.config import Config
+    from alembic.script import ScriptDirectory
     from sqlalchemy import create_engine, text
 
     database = create_engine(f"sqlite:///{tmp_path / 'old-findings.db'}")
@@ -222,4 +223,7 @@ def test_migration_backfills_old_compromise_findings_as_classic(tmp_path):
         result = connection.execute(text("SELECT token_type FROM findings WHERE id='old'")).scalar_one()
         version = connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
     database.dispose()
-    assert result == "classic" and version == "0002"
+    current_head = ScriptDirectory.from_config(config).get_current_head()
+    assert current_head is not None
+    assert result == "classic"
+    assert version == current_head

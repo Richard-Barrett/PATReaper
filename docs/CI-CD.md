@@ -73,3 +73,20 @@ See `evidence/TEST-REPORT.md` for checks actually executed in the authoring envi
 ## Documentation as a maintained test contract
 
 The unit suite includes `tests/test_documentation.py`: each current Markdown guide must contain a Mermaid diagram with correctly paired code fences; internal documentation links must resolve and the sample fine-grained config must remain dry-run-first. When changing API routes or credential types, update relevant architecture, installation, policy, limits and runbook pages in the same PR. The hosted CI validates Python behavior; it does **not** prove Mermaid visual rendering, which should also be inspected in the PR's GitHub Markdown preview.
+
+## Cyber Risk-808 test coverage and CI contracts
+
+The unit suite now includes UTC schedule buckets, heartbeat age, missed cycle detection, stuck jobs, signed go-live evidence, 90-day rotation review, and bounded GitHub native audit classification. The CI preflight and pre-commit checks must reject a mistakenly marked sample evidence PASS. The installed `cpatreaper-audit-bridge` entrypoint is exercised via package/wheel smoke.
+
+**CI cannot establish** a real managed host, actual independent pager acknowledgment, Splunk delivery, approved Akeyless tenant, SAE change, GitHub classic-PAT creation coverage, or CAPA closure. Those require retained enterprise acceptance evidence under [Cyber Risk-808](CYBER-RISK-808.md).
+
+## New handoff and S3/SQS automated checks
+
+The test suite includes `test_operator_handoff.py` and `test_audit_sqs.py`
+with blocked evidence generation, SQS acknowledgement on verified HEC
+acceptance, retry on failure, strict bucket/prefix validation, and external
+metrics probing. `cpatreaper-operator` and `cpatreaper-audit-sqs` are available
+from the installed wheel. The security job scans optional AWS dependencies from
+`requirements-aws.txt` and installs the optional `[aws]` extra. Hosted CI
+success is required; these tests are offline synthetic contracts, not a live
+S3/SQS or Splunk acceptance test.

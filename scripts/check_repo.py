@@ -36,7 +36,7 @@ def check() -> list[str]:
         name = path.relative_to(ROOT).as_posix()
         if any(part in {".local", "secrets", ".env"} for part in path.relative_to(ROOT).parts) or path.suffix in {".pem", ".key", ".db", ".sqlite"}:
             errors.append(name + ": runtime state or secret file must not be tracked")
-        if path.suffix not in {".py", ".md", ".toml", ".json", ".yml", ".yaml", ".txt", ".sh", ".mako"} and path.name not in {"Dockerfile", "Makefile", ".gitignore", ".dockerignore", ".editorconfig"}:
+        if path.suffix not in {".py", ".md", ".toml", ".json", ".yml", ".yaml", ".txt", ".sh", ".mako", ".spl"} and path.name not in {"Dockerfile", "Makefile", ".gitignore", ".dockerignore", ".editorconfig"}:
             continue
         try:
             content = path.read_text()

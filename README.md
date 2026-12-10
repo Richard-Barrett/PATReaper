@@ -34,6 +34,14 @@ CPATReaper inventories configured personal access token (PAT) access (classic by
 
 The classic-only baseline remains restricted to classic PATs even when opt-in fine-grained governance is configured. Enabling fine-grained scope changes the target fingerprint; do not reuse the old policy or database. The enterprise-wide asynchronous EMU destruction API is deliberately **not enabled**: this release has no proven complete EMU discovery/completion adapter. Installing an App does not remove GitHub platform limitations. Confirm your deployed version/account model using `doctor` in a sandbox. Primary references are in [SOURCES](docs/SOURCES.md).
 
+## December 10, 2026 Cyber Risk-808 remediation status
+
+The December 10 source screenshot records **six go-live conditions not fully met** despite risk acceptance on December 9: 12-hour scheduled cleanup/stop alerts, classic PAT creation alerts in Splunk, backup operational ownership, a written no-alternative/approved-vault statement, SAE/change requests, and 90-day rotation CAPA. The assessment inventory scope question is also unresolved. **Source code is not proof those external conditions passed.**
+
+This branch adds UTC 12-hour production scheduling, independent heartbeat/missed-cycle metrics, a conservative opt-in S3-audit-to-Splunk bridge, rotation evidence tracking, seven specifically signed Cyber Risk-808 gates, and expanded deployment/operational documentation. Production mutation remains **disabled by default**. No enterprise host, Akeyless tenant, Splunk tenant, SAE change, on-call acknowledgement or real credential was accessed in the authoring environment.
+
+Start with [Cyber Risk-808 status and acceptance mapping](docs/CYBER-RISK-808.md), [12-hour deployment](docs/DEPLOYMENT-12H.md), [GitHub audit → Splunk](docs/GITHUB-AUDIT-SPLUNK.md), [90-day rotation CAPA](docs/CAPA-ROTATION-90D.md), [signed go-live evidence](docs/GO-LIVE-EVIDENCE.md), and [change request package](docs/CHANGE-REQUEST-PACKAGE.md).
+
 ## Documentation and workflows
 
 Start with the [documentation index](docs/INDEX.md). Core guides cover [configuration](docs/CONFIGURATION.md), [PAT-type selection](docs/TOKEN-TYPES.md), [policy decisions](docs/POLICY-DECISIONS.md), [the API](docs/API-REFERENCE.md), [incident response](docs/INCIDENT-RESPONSE.md), and a [Windows PowerShell Git walkthrough](docs/QUICKSTART-POWERSHELL.md). Each guide includes a Mermaid diagram that renders on GitHub. Historical test evidence is not an acceptance decision.
@@ -129,3 +137,27 @@ Both **pre-commit** and **pre-push** hooks are included. Pre-commit checks repos
 | `release.yml` | Re-run complete CI for a matching tag on main; protected release environment; Python distributions, GHCR image, SBOM/provenance and a draft release |
 
 External Actions are pinned to verified full commit SHAs. Pull requests use read-only permissions, do not use `pull_request_target`, and do not receive enterprise secrets. Releases require an administrator to configure environment protection. GHES runner, registry and artifact differences are explicit in [CI-CD](docs/CI-CD.md); uploading artifacts v4 and GHCR publishing are not silently advertised as GHES-native.
+
+## Operational handoff automation (Cyber Risk-808)
+
+The `cpatreaper-operator` command generates a **private, prefilled BLOCKED handoff kit**
+for SPE, Cyber, IAM, SAE, and the program owner. It never marks controls approved and
+never calls GitHub. Review [the guided handoff](docs/HANDOFF-RECIPES.md),
+[external readiness](docs/EXTERNAL-READINESS.md) and [S3/SQS ingestion](docs/S3-SQS-OPERATIONS.md).
+
+```sh
+# Create in a private location OUTSIDE the source checkout:
+cpatreaper-operator prepare --output /secure/operator/handoff-2026-12-10 --config /etc/cpatreaper/config.json
+# Show local blockers with no GitHub mutation:
+cpatreaper-operator check --config /etc/cpatreaper/config.json --database
+# If a remote HTTPS metrics path is approved and restricted:
+cpatreaper-operator probe --url https://approved-internal-monitor.example.invalid/metrics
+# AWS bridge is optional; by default it does not send to Splunk or ack SQS:
+cpatreaper-audit-sqs --help
+```
+
+An AWS-capable audit worker may be installed using the optional `[aws]` extra; keep
+it separate from PATReaper's GitHub secrets and install only on the approved Cyber
+execution platform. SQS acknowledgement occurs only after full Splunk batch acceptance;
+retries require Cyber-side event deduplication. See the deployment override and the
+independent monitoring examples under `deploy/`.

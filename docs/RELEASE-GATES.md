@@ -75,3 +75,7 @@ Run `cpatreaper --config YOUR-CONFIG check-release config/release-gates.example.
 ## Additional release conditions when fine-grained governance is enabled
 
 Adding `fine_grained` to `token_types` is a scope expansion, not a documentation-only choice. Reconfirm GitHub's API contract/version for the actual enterprise, grant Organization `Personal access tokens` read/write to the installed App, reconcile inventory against native admin evidence, test `id` versus `token_id` and repository IDs, and update notices to say "organization access revoked". Record dual approval of a new target fingerprint, fresh database and signed policy; retain evidence of selective revocation with same-owner mixed PAT types. The original classic-only baseline must remain a separate approved operation.
+
+## Additional dated Cyber Risk-808 gate
+
+Production enforcement now requires **both** the existing Cyber/Platform-signed 30-gate release record and a separately signed `config/cyber-risk-808.example.json`-shaped record covering all six December 10 screenshot requirements plus the unresolved migration-planning assessment inventory scope question. The `reviewed_at` age cannot exceed 30 days. Every example starts BLOCKED; completeness checks never verify evidence authenticity. See [go-live evidence](GO-LIVE-EVIDENCE.md).
