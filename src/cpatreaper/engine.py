@@ -158,6 +158,17 @@ def scan(settings: Settings, store: Store, provider: Provider, enforce: bool = F
                     previous = store.action(key)
                     if previous and previous["state"] == "confirmed_absent":
                         raise SafetyError("previously_removed_credential_reappeared")
+                    if previous and previous["state"] in {"dispatching", "uncertain", "verification_pending"}:
+                        # A prior write may already have reached GitHub. If a fresh
+                        # inventory still shows access, do NOT send a second write:
+                        # provider consistency delays and transport errors make the
+                        # previous outcome unknowable. Preserve the action journal
+                        # for review and independently verified reconciliation.
+                        summary["status"] = "verification_pending"
+                        summary["unresolved_retained"] = summary.get("unresolved_retained", 0) + 1
+                        continue
+                    if previous:
+                        raise SafetyError("unexpected_prior_action_state")
                     if not previous:
                         with store.transaction() as tx:
                             timestamp = now().isoformat()
@@ -166,8 +177,6 @@ def scan(settings: Settings, store: Store, provider: Provider, enforce: bool = F
                                 created_at=timestamp, updated_at=timestamp))
                             store.audit(tx, "action_intent", {"action_id": key, "run_id": identifier,
                                 "credential": item.model_dump(mode="json"), "reason": decision.reason}, notify=False)
-                    else:
-                        store.action_state(key, "dispatching")
                     try:
                         request_id = provider.revoke(item)
                     except Exception:

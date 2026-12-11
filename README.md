@@ -2,6 +2,15 @@
 
 # PATReaper
 
+**GitHub credential governance • policy-first • evidence-driven • dry-run by default**
+
+| Get started | Operate safely | Understand scope | Plan next steps |
+| :--- | :--- | :--- | :--- |
+| [Quickstart](docs/QUICKSTART-POWERSHELL.md) | [Operations](docs/OPERATIONS.md) | [Token coverage](docs/TOKEN-TYPES.md) | [Product roadmap](docs/PRODUCT-ROADMAP.md) |
+| [Installation](docs/INSTALL.md) | [Incident runbook](docs/INCIDENT-RESPONSE.md) | [Known limitations](docs/LIMITATIONS.md) | [Security review](docs/SECURITY-REVIEW-2026-12-11.md) |
+
+> **Operational status:** Repository and hosted CI exist; neither a passing CI badge nor a signed example is evidence of production approval. Destructive enforcement is disabled by default. Some GitHub Cloud actions remove **organization access only**, not the PAT globally.
+
 ## How PATReaper works
 
 ```mermaid
@@ -16,12 +25,11 @@ flowchart LR
     Verify --> Notify[Audit, Splunk and notifications]
 ```
 
-
 **Version 0.2.0 - installable application; dry-run by default.** Classic PAT governance is the default. Cloud fine-grained PAT organization-access governance is **opt-in** and requires separate approval; see [token types](docs/TOKEN-TYPES.md).
 
 CPATReaper inventories configured personal access token (PAT) access (classic by default), compares immutable owner/token identities with independently signed Cyber and Platform exceptions, and removes unauthorized access using the supported GitHub API. A durable worker verifies outcomes and sends audit/notification events. The control API provides OIDC-authenticated operations; it is not a self-service token issuer.
 
-**No live enterprise has been changed by this delivery.** The application, repository, tests and workflow definitions are supplied; remote repository creation, App registration, hosted CI, container deployment and Lilly production acceptance are not represented as completed. See [validation evidence](evidence/TEST-REPORT.md) and [scope limitations](docs/LIMITATIONS.md).
+**Deployment boundary.** The public source repository and hosted CI are active. No production GitHub App installation, managed deployment, live revocation, on-call integration, or external risk acceptance is independently proven by source code. See [validation evidence](evidence/TEST-REPORT.md), the [security review](docs/SECURITY-REVIEW-2026-12-11.md), and [scope limitations](docs/LIMITATIONS.md).
 
 ## What is actually supported?
 

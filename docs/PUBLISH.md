@@ -14,7 +14,7 @@ flowchart LR
 ```
 
 
-A remote `Richard-Barrett/PATReaper` repository now exists. The available integration is read-only for writing files; feature changes are supplied as a reviewable patch. The original creation-era notes below apply only to publishing a **brand new** repository. No GitHub secrets or credentials are embedded in the source, archive or bundle.
+The public `Richard-Barrett/PATReaper` repository exists. PRs #15 and #16 were merged into `main` in December 2026, and hosted CI has executed. Future changes should be delivered as reviewed feature-branch pull requests. The instructions below for *creating an entirely new repository* do not apply to the current remote. Do not publish actual enterprise credentials, user inventories, internal audit extracts, or signed approvals.
 
 ## Update the existing PATReaper repository safely
 

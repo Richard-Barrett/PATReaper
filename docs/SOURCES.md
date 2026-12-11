@@ -13,7 +13,7 @@ flowchart LR
 ```
 
 
-The implementation uses public GitHub API contracts. These references are not written vendor approval for Lilly's actual account model, deployment version, migration tool or IdP connector.
+The implementation uses public GitHub API contracts. These references are not written vendor approval for the organization's actual account model, deployment version, migration tool or IdP connector.
 
 | Source | Contract used |
 | --- | --- |

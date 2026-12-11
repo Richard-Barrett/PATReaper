@@ -58,7 +58,7 @@ Attestations use GitHub OIDC, not a long-lived signing secret. Required GitHub p
 
 `enterprise-smoke.yml` is manual only and uses the `enterprise-test` environment. Configure `CPATREAPER_TEST_CONFIGURATION` with non-secret lab JSON, and separate `CPATREAPER_TEST_PRIVATE_KEY` (Cloud) or `CPATREAPER_TEST_GHES_PAT` (GHES). It creates temporary credential files, forces mutations off, invokes inventory only, prints counts, and deletes temporary files. It does not import policies or call revoke APIs.
 
-The workflow as shipped uses an ubuntu-latest hosted runner. For a private GHES host, use an isolated approved internal runner and appropriate CA trust; don't expose the enterprise simply to make the test reachable. For Lilly's policy, prefer the approved Akeyless workload-identity delivery mechanism over copying long-lived credentials into Actions secrets. That organization-specific mechanism must be integrated before adopting the live workflow.
+The workflow as shipped uses an ubuntu-latest hosted runner. For a private GHES host, use an isolated approved internal runner and appropriate CA trust; don't expose the enterprise simply to make the test reachable. For the organization's policy, prefer the approved Akeyless workload-identity delivery mechanism over copying long-lived credentials into Actions secrets. That organization-specific mechanism must be integrated before adopting the live workflow.
 
 ## Hosting on GHES
 

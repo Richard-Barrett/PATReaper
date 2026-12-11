@@ -11,6 +11,13 @@ flowchart LR
 ```
 
 
+## Unreleased — source reliability and security review (2026-12-11)
+
+- Prevent re-dispatch of previously `dispatching`, `uncertain` or `verification_pending` GitHub mutation requests; preserve journal and require verified absence before closing an action. Add regression tests.
+- Prevent separate Cyber/Platform signature identities from reusing the same human subject under different case or whitespace, including requester aliases.
+- Extend weekly dependency scanning to include the optional AWS audit bridge.
+- Refresh developer-facing public documentation, add threat modeling and recovery guidance, and propose a staged first-class product roadmap. No production operations or approval records are claimed.
+
 ## Unreleased — documentation and opt-in token-type governance
 
 - Added a documentation index, Windows/PowerShell instructions, configuration guide, token-type matrix, policy decision guide, API reference, and incident runbook. Expanded existing guides with Mermaid architecture, approval, CI, and incident diagrams.

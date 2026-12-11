@@ -43,7 +43,7 @@ The documented `/api/v3/admin/tokens` inventory and per-token DELETE endpoints r
 
 Set `ghes_admin_token_id` to the actual administrative token ID. It is a visible protected credential and cannot be destroyed by its own worker. Rotate/cut over that identity through a reviewed external procedure. A reset retaining it must not be described as deleting all legacy tokens. Unknown token types abort inventory; raw token/hash/last-eight response fields are discarded. A missing expiry on an otherwise approved token is a HOLD requiring investigation, not an automatic permanent exception.
 
-For private corporate CAs set `ca_bundle_file`; never disable TLS verification. An enterprise-internal runner must be able to reach the server. Installing the repository on GitHub.com does not give a hosted runner access to Lilly's private network.
+For private corporate CAs set `ca_bundle_file`; never disable TLS verification. An enterprise-internal runner must be able to reach the server. Installing the repository on GitHub.com does not give a hosted runner access to the organization's private network.
 
 ## 4. Configure runtime and database
 
@@ -88,6 +88,6 @@ Review inventory coverage, candidates, metadata holds and request budgets before
 
 Set `deployment: production`; supply verified OIDC issuer, audience and JWKS URL; remove lab API-key/SQLite settings. The API accepts RS256 bearer tokens with `sub`, `iss`, `aud`, `exp`, `iat`, `nbf` and approved roles. Restrict JWKS/issuer configuration, keys and runtime configuration to authorized operators. Expose only required routes through TLS; health and metrics stay on the monitoring network.
 
-`deploy/compose.enterprise.yaml` shows runtime separation with an external database and injected configuration/secrets. Choose an approved image digest; it is a deployment pattern, not evidence of Lilly hosting, endpoint security or high availability. A managed orchestrator can run the same migration, API and worker commands. One worker executor is coordinated by a PostgreSQL advisory lock; do not assume this is a fully certified distributed-HA service.
+`deploy/compose.enterprise.yaml` shows runtime separation with an external database and injected configuration/secrets. Choose an approved image digest; it is a deployment pattern, not evidence of the organization hosting, endpoint security or high availability. A managed orchestrator can run the same migration, API and worker commands. One worker executor is coordinated by a PostgreSQL advisory lock; do not assume this is a fully certified distributed-HA service.
 
 Start API and worker with `mutations_enabled: false`. Complete release evidence, independently sign it, configure actual downstream notification/Splunk destinations, demonstrate outages and revocation with disposable test tokens, then enable enforcement only through an approved change. Production startup is not equivalent to Cyber approval. See OPERATIONS and RELEASE-GATES.

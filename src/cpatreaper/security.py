@@ -51,13 +51,16 @@ def verify(document: dict[str, Any], signatures: list[dict[str, str]], settings:
     identities: set[str] = set()
     fingerprints: set[str] = set()
     roles: set[str] = set()
+    requester = document.get("requested_by")
+    requester_identity = requester.strip().casefold() if isinstance(requester, str) else None
     for signature in signatures:
         if set(signature) != {"key_id", "digest", "signature"}:
             raise SafetyError("approval_schema_invalid")
         approver = settings.trusted_approvers.get(signature["key_id"])
         if not approver or signature["digest"] != digest(document):
             raise SafetyError("approval_not_trusted")
-        if approver.subject in identities or approver.subject == document.get("requested_by"):
+        approver_identity = approver.subject.strip().casefold()
+        if not approver_identity or approver_identity in identities or approver_identity == requester_identity:
             raise SafetyError("independent_approvers_required")
         try:
             key = serialization.load_pem_public_key(secret_file(approver.public_key_file))
@@ -69,7 +72,7 @@ def verify(document: dict[str, Any], signatures: list[dict[str, str]], settings:
             key.verify(base64.b64decode(signature["signature"], validate=True), PREFIX + canonical(document))
         except (ValueError, InvalidSignature) as exc:
             raise SafetyError("approval_signature_invalid") from exc
-        identities.add(approver.subject)
+        identities.add(approver_identity)
         fingerprints.add(fingerprint)
         roles.add(approver.role)
     if roles != {"cyber", "platform"}:

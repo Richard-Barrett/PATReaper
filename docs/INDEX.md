@@ -39,6 +39,9 @@ flowchart TD
 | Go-live accountability tracker | [External acceptance tracker](EXTERNAL-ACCEPTANCE-TRACKER.md) |
 | Production S3/SQS audit intake | [S3/SQS operations](S3-SQS-OPERATIONS.md), [GitHub native audit](GITHUB-AUDIT-SPLUNK.md) |
 | Publication and source references | [Publish](PUBLISH.md), [sources](SOURCES.md) |
+| Threat model and security review | [Threat model](THREAT-MODEL.md), [December 2026 source-code review](SECURITY-REVIEW-2026-12-11.md) |
+| Uncertain GitHub revocation and recovery | [Reliability and reconciliation](RELIABILITY-AND-RECOVERY.md), [incident response](INCIDENT-RESPONSE.md) |
+| Next-generation feature proposals | [Product roadmap (not implemented)](PRODUCT-ROADMAP.md) |
 
 The CI postmortems in `CI-SECURITY-HOTFIX.md` and `CI-TESTCLIENT-FOLLOWUP.md` are historical context. The test report in `evidence/` records historical execution, **not** current release proof.
 

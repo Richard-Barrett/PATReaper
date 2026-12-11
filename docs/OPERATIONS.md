@@ -76,7 +76,7 @@ Review/rotate any retained IAM SCIM token every 90 days, with a tested connector
 
 ## Data protection and recovery
 
-Use dedicated PostgreSQL per environment, tested verified-TLS connections, encryption/backups, audited least-privilege roles and reviewed Alembic migrations. The current first revision creates the schema; it is not evidence of a successful production upgrade or restore. Audit/snapshot retention must be implemented through an approved data-retention job; no automatic retention deletion is enabled in this release.
+Use dedicated PostgreSQL per environment, tested verified-TLS connections, encryption/backups, audited least-privilege roles and reviewed Alembic migrations. The database has migration revisions 0001, 0002 and 0003; these do not establish that a production upgrade or restore has been tested. Audit/snapshot retention must be implemented through an approved data-retention job; no automatic retention deletion is enabled in this release.
 
 After restore, verify target binding, policy signatures/monotonic versions, external audit anchors and remote GitHub state. Do not replay stale baseline approvals. Stored snapshots can contain personal identifiers and token metadata even though they exclude token values; restrict and retain them appropriately.
 

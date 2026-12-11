@@ -12,6 +12,8 @@ flowchart LR
 ```
 
 
+Start with the [threat model](docs/THREAT-MODEL.md), [dated security review](docs/SECURITY-REVIEW-2026-12-11.md), and [uncertain-write recovery runbook](docs/RELIABILITY-AND-RECOVERY.md).
+
 Do not file a public issue containing tokens, private keys, personal data or internal enterprise details. Use the repository owner's private vulnerability reporting channel or the approved internal security process. Configure a real reporting destination before deployment; none is invented in this repository.
 
 A Cloud organization fine-grained PAT access removal is **not global credential destruction**; the recipient notification must state the actual effect. The default control is classic-only; optional fine-grained governance requires separate installation permissions, a new target-bound policy and testing. Never treat a PAT approval as authorization to bypass an incident response.
