@@ -24,7 +24,7 @@ flowchart TD
 | Change requests / SAE | **Not started** | Change-record template, exact deployment/rollback and go/no-go procedures | Actual approved change records and SAE signoff; proposed coordinators must not be treated as approvers |
 | CAPA for **90-day rotation** | **Not started** | Rotation registry with 90-day hard cap, 30/15/5/1/overdue notices, independent Cyber evidence review, metrics | Named CAPA owner, CAPA record, demonstrated actual IAM/SCIM or migration rotation and cutover, Cyber closure |
 
-**Additional scope question in the screenshot:** Does “migration planning” include the assessment inventory and enterprise endpoints in Richard's appendix v1.3? Sarah and Rox were asked on December 8. The separate `assessment_inventory_scope` evidence gate blocks a false completion until the decision is recorded.
+**Additional scope question in the source assessment:** Does “migration planning” include assessment inventory and enterprise endpoints in the assessment appendix? The accountable program and risk owners must record a written decision; the separate `assessment_inventory_scope` evidence gate blocks completion until that evidence exists. Keep named correspondence in a restricted change record, not this public source tree.
 
 ## Why full screenshot compliance cannot be asserted from source code
 

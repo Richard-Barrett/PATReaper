@@ -194,7 +194,7 @@
       "evidence": null,
       "requirement": "Managed execution controls enforced",
       "accountable_role": "Endpoint security + Platform Engineering",
-      "expected_evidence": "Lilly-managed endpoints/runners, endpoint controls, network and administrative access evidence"
+      "expected_evidence": "organization-managed endpoints/runners, endpoint controls, network and administrative access evidence"
     },
     "G22": {
       "status": "BLOCKED",

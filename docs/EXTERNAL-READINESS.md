@@ -86,7 +86,7 @@ and residual classic-token exposure for Cyber review.
 | Old PAT revoked | Targeted access test fails without harming approved PAT | GitHub audit IDs, accepted scope |
 | Provisioning rotation | Both new connection success and old-credential denial | IAM/CAPA sign-off |
 
-**Do not publish Lilly service URLs, real user identities, or raw incident
+**Do not publish the organization service URLs, real user identities, or raw incident
 records in a public repository.** Keep filled evidence in the approved system.
 
 ## Export a restricted operational observation

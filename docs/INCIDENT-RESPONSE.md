@@ -1,5 +1,7 @@
 # Incident response and operational failure runbook
 
+For any uncertain GitHub write, follow [reconciliation and recovery](RELIABILITY-AND-RECOVERY.md) before considering a new destructive request. Never reset an action or clear a journal simply to make monitoring green.
+
 This procedure is an engineering template. A production deployment must assign primary/backup responders, paging destinations and escalation deadlines before go-live. Stopping PATReaper can stop *deletion*, not unauthorized GitHub access.
 
 ```mermaid

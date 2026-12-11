@@ -2,7 +2,7 @@
 
 **Status as of 2026-12-10: engineering readiness advanced; live acceptance NOT demonstrated.**
 The source screenshot recorded no fully met condition. This public template must
-never be populated with Lilly internal names, vault addresses, audit extracts,
+never be populated with the organization internal names, vault addresses, audit extracts,
 production credentials or SAE approvals.
 
 ```mermaid

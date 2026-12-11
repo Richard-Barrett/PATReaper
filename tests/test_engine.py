@@ -71,8 +71,43 @@ def test_unknown_write_outcome_is_not_success(lab):
     assert not lab.store.status()['enforcement_healthy']
     lab.provider.fail_revoke = False
     result = scan(lab.settings, lab.store, lab.provider, enforce=True)
+    assert result['status'] == 'verification_pending'
+    assert result['unresolved_retained'] == 1
+    assert result['mutations'] == 0
+    assert lab.provider.calls == [2002]  # An uncertain destructive action is NEVER replayed.
+    assert lab.store.recent('actions')[0]['state'] == 'uncertain'
+    assert not lab.store.status()['enforcement_healthy']
+
+@pytest.mark.parametrize('state', ['dispatching', 'uncertain', 'verification_pending'])
+def test_unresolved_action_is_not_redispatched_while_still_visible(lab, state):
+    enable(lab)
+    lab.provider.remove_on_revoke = False
+    first = scan(lab.settings, lab.store, lab.provider, enforce=True)
+    assert first['status'] == 'verification_pending'
+    action = lab.store.recent('actions')[0]
+    lab.store.action_state(action['id'], state)
+    follow_up = scan(lab.settings, lab.store, lab.provider, enforce=True)
+    assert follow_up['status'] == 'verification_pending'
+    assert follow_up['mutations'] == 0
+    assert follow_up['unresolved_retained'] == 1
+    assert lab.provider.calls == [2002]
+    assert lab.store.recent('actions')[0]['state'] == state
+
+
+def test_unresolved_action_reconciles_when_fresh_inventory_proves_absence(lab):
+    enable(lab)
+    lab.provider.fail_revoke = True
+    with pytest.raises(SafetyError):
+        scan(lab.settings, lab.store, lab.provider, enforce=True)
+    assert lab.store.recent('actions')[0]['state'] == 'uncertain'
+    lab.provider.credentials = lab.provider.credentials[:1]
+    lab.provider.fail_revoke = False
+    result = scan(lab.settings, lab.store, lab.provider, enforce=True)
+    assert result['mutations'] == 0
     assert result['status'] == 'complete'
-    assert lab.provider.calls == [2002, 2002]
+    assert lab.store.recent('actions')[0]['state'] == 'confirmed_absent'
+    assert lab.provider.calls == [2002]
+
 
 def test_remote_success_then_crash_reconciles_absence(lab):
     enable(lab)

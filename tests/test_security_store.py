@@ -50,6 +50,20 @@ def test_same_subject_with_distinct_keys_rejected(lab):
     with pytest.raises(SafetyError, match='independent_approvers'):
         verify(lab.policy, lab.signatures(lab.policy), settings)
 
+@pytest.mark.parametrize('duplicate', ['same_subject', 'requester'])
+def test_dual_approval_refuses_case_and_whitespace_identity_aliases(lab, duplicate):
+    document = deepcopy(lab.policy)
+    approvers = dict(lab.settings.trusted_approvers)
+    if duplicate == 'same_subject':
+        approvers['platform'] = approvers['platform'].model_copy(
+            update={'subject': '  LAB-CYBER  '})
+    else:
+        document['requested_by'] = '  LAB-CYBER  '
+    settings = lab.settings.model_copy(update={'trusted_approvers': approvers})
+    with pytest.raises(SafetyError, match='independent_approvers_required'):
+        verify(document, lab.signatures(document), settings)
+
+
 def test_policy_versions_are_monotonic(lab):
     doc = deepcopy(lab.policy)
     doc['version'] = 2

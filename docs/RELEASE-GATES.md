@@ -40,7 +40,7 @@ Production mutation requires this record to match the target, be current, contai
 | G18 | Minimum scopes and roles validated | Platform Engineering + Cyber | Source repo/admin:org; destination migrator repo/read:org/workflow where applicable; destructive scopes excluded and enterprise access justified |
 | G19 | Temporary migration tokens not reused | Platform Engineering | Issue/expiry/purpose records, no routine automation reuse and no permanent migration tokens |
 | G20 | Akeyless and authorized handling integrated | Secrets owner + SPE | Approved workload identity/injection/storage, named handlers, rotation and no secret leakage |
-| G21 | Managed execution controls enforced | Endpoint security + Platform Engineering | Lilly-managed endpoints/runners, endpoint controls, network and administrative access evidence |
+| G21 | Managed execution controls enforced | Endpoint security + Platform Engineering | organization-managed endpoints/runners, endpoint controls, network and administrative access evidence |
 | G22 | Audit review responsibilities active | Cyber | Dated creation/use/migration-admin reviews, investigation and retained evidence |
 | G23 | Routine classic-token dependencies retired | Platform Engineering | Apps/fine-grained tokens wherever supported; any remaining exceptions explicitly governed |
 | G24 | GitHub 1.0 and 2.0 actual policy settings proved | Platform Engineering + Cyber | Configuration and functional probes matching the revised acceptance, not creation/access conflation |

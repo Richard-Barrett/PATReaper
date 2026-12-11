@@ -12,6 +12,12 @@ flowchart TD
     Cyber --> Enforce[Production enforcement approval]
 ```
 
+## December 11 source-review and hardening patch
+
+This review adds no production certification. It specifically tests the non-replay of ambiguous GitHub actions, signature signer-alias rejection, documentation consistency and the scheduled optional-AWS dependency audit. Updated local test/coverage results are recorded in the patch delivery and [source review](SECURITY-REVIEW-2026-12-11.md); hosted CI, PostgreSQL, Docker, enterprise and Cyber acceptance remain separate requirements.
+
+### Historical validation results
+
 ## Local checks in the documentation/opt-in patch
 
 | Check | Outcome at authoring time |
