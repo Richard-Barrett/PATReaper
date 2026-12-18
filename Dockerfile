@@ -14,7 +14,7 @@ RUN apt-get update \
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
 COPY --from=build /wheels /wheels
-RUN python -m pip install --no-cache-dir --upgrade 'pip' \
+RUN python -m pip install --no-cache-dir --upgrade 'pip' 'setuptools>=78.1.1,<83' \
     && python -m pip install --no-cache-dir --no-index --find-links=/wheels 'patreaper[postgres]' \
     && python -m pip check \
     && rm -rf /wheels \
