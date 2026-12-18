@@ -1,0 +1,38 @@
+name: Trivy security scans
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  filesystem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Scan source, dependencies, secrets and configuration
+        run: |
+          docker run --rm -v "$PWD:/scan:ro" aquasec/trivy:0.69.3 fs \
+            --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 /scan
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build both images without publishing
+        run: |
+          docker build -t patreaper:security .
+          docker build -f deploy/Dockerfile.audit-sqs --build-arg PATREAPER_BASE_IMAGE=patreaper:security -t patreaper-audit:security .
+      - name: Scan both built images
+        run: |
+          status=0
+          for image in patreaper:security patreaper-audit:security; do
+            docker save "$image" -o "$RUNNER_TEMP/image.tar" || exit 1
+            docker run --rm -v "$RUNNER_TEMP/image.tar:/image.tar:ro" aquasec/trivy:0.69.3 image \
+              --input /image.tar --scanners vuln,secret --severity HIGH,CRITICAL --exit-code 1 || status=1
+          done
+          exit "$status"

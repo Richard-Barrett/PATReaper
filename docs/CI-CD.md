@@ -90,3 +90,26 @@ from the installed wheel. The security job scans optional AWS dependencies from
 `requirements-aws.txt` and installs the optional `[aws]` extra. Hosted CI
 success is required; these tests are offline synthetic contracts, not a live
 S3/SQS or Splunk acceptance test.
+
+## Additional security gates
+
+CI and release validation require three reusable workflows: `trivy.yml`,
+`docker-security.yml`, and `pre-commit.yml`. The weekly security workflow also
+calls all three. Each can be dispatched independently for troubleshooting.
+
+- Trivy scans the checkout for vulnerabilities, secrets and misconfigurations,
+  and scans both built images for vulnerabilities and secrets. HIGH and CRITICAL
+  findings fail the check. Scanner errors also fail the check.
+- Docker security lints both Dockerfiles with Hadolint (error threshold), builds
+  both images locally, and checks numeric non-root identity and startup with a
+  read-only filesystem, no network, dropped capabilities and no new privileges.
+  The sidecar uses the locally built base for CI only; production still requires
+  an approved immutable base digest.
+- Pre-commit runs both pre-commit and pre-push stages, including existing safety
+  contracts, type checks, security analysis and regression coverage.
+
+Scanner container versions are version-tagged, not digest-pinned. Verify and
+approve their digests before production adoption. These jobs require Docker and
+network access to pull scanner images, dependencies and vulnerability databases.
+No enterprise credentials or registry publishing are required. Findings should
+be reviewed and remediated rather than bypassed to make the gate pass.

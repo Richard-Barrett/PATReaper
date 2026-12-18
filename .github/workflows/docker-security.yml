@@ -1,0 +1,32 @@
+name: Docker security
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Lint Dockerfiles
+        run: |
+          set -e
+          for file in Dockerfile deploy/Dockerfile.audit-sqs; do
+            docker run --rm -i hadolint/hadolint:v2.12.0 hadolint --failure-threshold error - < "$file"
+          done
+      - name: Build and verify runtime hardening
+        run: |
+          docker build -t patreaper:security .
+          docker build -f deploy/Dockerfile.audit-sqs --build-arg PATREAPER_BASE_IMAGE=patreaper:security -t patreaper-audit:security .
+          for image in patreaper:security patreaper-audit:security; do
+            test "$(docker inspect --format '{{.Config.User}}' "$image")" = '10001:10001'
+            docker run --rm --network none --read-only --cap-drop ALL \
+              --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+              --entrypoint python "$image" -c 'import os; assert os.getuid() == 10001 and os.getgid() == 10001'
+            docker run --rm --network none --read-only --cap-drop ALL \
+              --security-opt no-new-privileges "$image" --help
+          done

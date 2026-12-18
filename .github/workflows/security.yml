@@ -1,4 +1,4 @@
-name: Scheduled security
+name: Overall security
 on:
   schedule:
     - cron: '23 8 * * 1'
@@ -6,6 +6,12 @@ on:
 permissions:
   contents: read
 jobs:
+  trivy:
+    uses: ./.github/workflows/trivy.yml
+  docker-security:
+    uses: ./.github/workflows/docker-security.yml
+  pre-commit:
+    uses: ./.github/workflows/pre-commit.yml
   dependencies-and-source:
     runs-on: ubuntu-latest
     timeout-minutes: 15
