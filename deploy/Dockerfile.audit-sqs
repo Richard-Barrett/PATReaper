@@ -3,7 +3,7 @@
 ARG PATREAPER_BASE_IMAGE
 FROM ${PATREAPER_BASE_IMAGE}
 USER root
-RUN python -m pip install --no-cache-dir 'boto3>=1.44.22,<2' \
+RUN python -m pip install --no-cache-dir 'boto3>=1.44.22,<2' 'urllib3>=2.8.0,<3' \
     && python -m pip check
 USER 10001:10001
 ENTRYPOINT ["patreaper-audit-sqs"]
