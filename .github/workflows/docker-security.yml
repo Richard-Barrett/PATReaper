@@ -20,8 +20,8 @@ jobs:
           done
       - name: Build and verify runtime hardening
         run: |
-          docker build -t patreaper:security .
-          docker build -f deploy/Dockerfile.audit-sqs --build-arg PATREAPER_BASE_IMAGE=patreaper:security -t patreaper-audit:security .
+          docker build --pull -t patreaper:security .
+          docker build --pull -f deploy/Dockerfile.audit-sqs --build-arg PATREAPER_BASE_IMAGE=patreaper:security -t patreaper-audit:security .
           for image in patreaper:security patreaper-audit:security; do
             test "$(docker inspect --format '{{.Config.User}}' "$image")" = '10001:10001'
             docker run --rm --network none --read-only --cap-drop ALL \
@@ -33,3 +33,9 @@ jobs:
             docker run --rm --network none --read-only --cap-drop ALL \
               --security-opt no-new-privileges "$image" --help
           done
+          docker run --rm --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --entrypoint python patreaper:security /opt/patreaper-smoke.py
+          docker run --rm --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --entrypoint python patreaper-audit:security \
+            -c 'import boto3, botocore, sqlite3, psycopg; assert sqlite3.connect(":memory:").execute("select 1").fetchone() == (1,)'

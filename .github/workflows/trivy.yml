@@ -23,10 +23,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Test vulnerability gate policy
+        run: python3 -m unittest discover -s tests -p test_trivy_gate.py
       - name: Build both images without publishing
         run: |
           docker build --pull --no-cache -t patreaper:security .
-          docker build --no-cache -f deploy/Dockerfile.audit-sqs --build-arg PATREAPER_BASE_IMAGE=patreaper:security -t patreaper-audit:security .
+          docker build --pull --no-cache -f deploy/Dockerfile.audit-sqs --build-arg PATREAPER_BASE_IMAGE=patreaper:security -t patreaper-audit:security .
       - name: Scan both built images
         run: |
           mkdir -p "$RUNNER_TEMP/trivy-cache" "$RUNNER_TEMP/trivy-reports"

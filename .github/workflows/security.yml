@@ -1,7 +1,7 @@
 name: Overall security
 on:
   schedule:
-    - cron: '23 8 * * 1'
+    - cron: '23 8 * * *'
   workflow_dispatch:
 permissions:
   contents: read
