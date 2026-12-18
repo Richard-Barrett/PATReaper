@@ -1,6 +1,6 @@
 # Separate Cyber-sidecar image based on a previously reviewed PATReaper runtime.
-# BUILD ARG MUST BE AN IMMUTABLE, TRUSTED IMAGE DIGEST (NOT latest).
-ARG PATREAPER_BASE_IMAGE
+# Production builds must override the CI-local default with an approved immutable digest.
+ARG PATREAPER_BASE_IMAGE=patreaper:security
 ARG PYTHON_IMAGE=python:3.13-alpine
 FROM ${PYTHON_IMAGE} AS installer
 FROM ${PATREAPER_BASE_IMAGE}

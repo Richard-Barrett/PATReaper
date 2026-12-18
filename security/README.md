@@ -36,3 +36,11 @@ updates help detect drift. The release job scans the exact locally built image
 before pushing it and retains a Trivy SBOM artifact; GitHub provenance
 attestation remains, but BuildKit registry-attached SBOM/provenance is replaced
 by these reports and the GitHub attestation. No exceptions are added.
+
+### CI image resolution
+
+Both container security workflows use `scripts/build-security-images.sh`. The
+engine-backed builder loads the runtime into the local image store before the
+sidecar build. Only public upstream images are refreshed; the sidecar must not
+use `--pull` because that also attempts to pull `patreaper:security` from a
+registry. Production sidecar builds still require an approved runtime digest.

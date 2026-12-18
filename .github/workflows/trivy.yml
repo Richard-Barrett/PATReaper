@@ -27,8 +27,7 @@ jobs:
         run: python3 -m unittest discover -s tests -p test_trivy_gate.py
       - name: Build both images without publishing
         run: |
-          docker build --pull --no-cache -t patreaper:security .
-          docker build --pull --no-cache -f deploy/Dockerfile.audit-sqs --build-arg PATREAPER_BASE_IMAGE=patreaper:security -t patreaper-audit:security .
+          bash scripts/build-security-images.sh
       - name: Scan both built images
         run: |
           mkdir -p "$RUNNER_TEMP/trivy-cache" "$RUNNER_TEMP/trivy-reports"

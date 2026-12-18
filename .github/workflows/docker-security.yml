@@ -20,8 +20,7 @@ jobs:
           done
       - name: Build and verify runtime hardening
         run: |
-          docker build --pull -t patreaper:security .
-          docker build --pull -f deploy/Dockerfile.audit-sqs --build-arg PATREAPER_BASE_IMAGE=patreaper:security -t patreaper-audit:security .
+          bash scripts/build-security-images.sh
           for image in patreaper:security patreaper-audit:security; do
             test "$(docker inspect --format '{{.Config.User}}' "$image")" = '10001:10001'
             docker run --rm --network none --read-only --cap-drop ALL \
