@@ -6,7 +6,7 @@
 
 | Get started | Operate safely | Understand scope | Plan next steps |
 | :--- | :--- | :--- | :--- |
-| [Quickstart](docs/QUICKSTART-POWERSHELL.md) | [Operations](docs/OPERATIONS.md) | [Token coverage](docs/TOKEN-TYPES.md) | [Product roadmap](docs/PRODUCT-ROADMAP.md) |
+| [Docker testing without a PAT](docs/DOCKER-TESTING.md), [Quickstart](docs/QUICKSTART-POWERSHELL.md) | [Operations](docs/OPERATIONS.md) | [Token coverage](docs/TOKEN-TYPES.md) | [Product roadmap](docs/PRODUCT-ROADMAP.md) |
 | [Installation](docs/INSTALL.md) | [Incident runbook](docs/INCIDENT-RESPONSE.md) | [Known limitations](docs/LIMITATIONS.md) | [Security review](docs/SECURITY-REVIEW-2026-12-11.md) |
 
 > **Operational status:** Repository and hosted CI exist; neither a passing CI badge nor a signed example is evidence of production approval. Destructive enforcement is disabled by default. Some GitHub Cloud actions remove **organization access only**, not the PAT globally.
@@ -25,9 +25,9 @@ flowchart LR
     Verify --> Notify[Audit, Splunk and notifications]
 ```
 
-**Version 0.2.0 - installable application; dry-run by default.** Classic PAT governance is the default. Cloud fine-grained PAT organization-access governance is **opt-in** and requires separate approval; see [token types](docs/TOKEN-TYPES.md).
+**Version 0.3.0 - unified `patreaper` CLI and Python package; dry-run by default.** Classic PAT governance is the default. Cloud fine-grained PAT organization-access governance is **opt-in** and requires separate approval; see [token types](docs/TOKEN-TYPES.md).
 
-CPATReaper inventories configured personal access token (PAT) access (classic by default), compares immutable owner/token identities with independently signed Cyber and Platform exceptions, and removes unauthorized access using the supported GitHub API. A durable worker verifies outcomes and sends audit/notification events. The control API provides OIDC-authenticated operations; it is not a self-service token issuer.
+PATReaper inventories configured personal access token (PAT) access (classic by default), compares immutable owner/token identities with independently signed Cyber and Platform exceptions, and removes unauthorized access using the supported GitHub API. A durable worker verifies outcomes and sends audit/notification events. The control API provides OIDC-authenticated operations; it is not a self-service token issuer.
 
 **Deployment boundary.** The public source repository and hosted CI are active. No production GitHub App installation, managed deployment, live revocation, on-call integration, or external risk acceptance is independently proven by source code. See [validation evidence](evidence/TEST-REPORT.md), the [security review](docs/SECURITY-REVIEW-2026-12-11.md), and [scope limitations](docs/LIMITATIONS.md).
 
@@ -64,9 +64,9 @@ python -m venv .venv
 python -m pip install -c constraints.txt -e '.[dev,postgres]'
 python -m pre_commit install --install-hooks
 
-cpatreaper demo-init --directory .local
-cpatreaper --config .local/config.json scan
-python -m pytest -m 'not integration and not live' --cov=cpatreaper
+patreaper demo-init --directory .local
+patreaper --config .local/config.json scan
+python -m pytest -m 'not integration and not live' --cov=patreaper
 python scripts/smoke.py
 ```
 
@@ -75,10 +75,10 @@ The lab creates a new directory with disposable keys, a signed policy, two synth
 Run the API and worker in separate terminals with the environment activated:
 
 ```sh
-export CPATREAPER_CONFIG=.local/config.json
-python -m uvicorn cpatreaper.api:create_app --factory --host 127.0.0.1 --port 8080 --no-access-log
+export PATREAPER_CONFIG=.local/config.json
+python -m uvicorn patreaper.api:create_app --factory --host 127.0.0.1 --port 8080 --no-access-log
 # Separate terminal:
-cpatreaper --config .local/config.json worker
+patreaper --config .local/config.json worker
 ```
 
 Open `http://127.0.0.1:8080` for the operational landing page. The authenticated API exposes status, runs, jobs, actions, policy import, baseline submission and pause controls. The lab API key is in `.local/api-key`; never use it as a production identity. Example status request without printing the secret:
@@ -148,20 +148,20 @@ External Actions are pinned to verified full commit SHAs. Pull requests use read
 
 ## Operational handoff automation (Cyber Risk-808)
 
-The `cpatreaper-operator` command generates a **private, prefilled BLOCKED handoff kit**
+The `patreaper-operator` command generates a **private, prefilled BLOCKED handoff kit**
 for SPE, Cyber, IAM, SAE, and the program owner. It never marks controls approved and
 never calls GitHub. Review [the guided handoff](docs/HANDOFF-RECIPES.md),
 [external readiness](docs/EXTERNAL-READINESS.md) and [S3/SQS ingestion](docs/S3-SQS-OPERATIONS.md).
 
 ```sh
 # Create in a private location OUTSIDE the source checkout:
-cpatreaper-operator prepare --output /secure/operator/handoff-2026-12-10 --config /etc/cpatreaper/config.json
+patreaper-operator prepare --output /secure/operator/handoff-2026-12-10 --config /etc/patreaper/config.json
 # Show local blockers with no GitHub mutation:
-cpatreaper-operator check --config /etc/cpatreaper/config.json --database
+patreaper-operator check --config /etc/patreaper/config.json --database
 # If a remote HTTPS metrics path is approved and restricted:
-cpatreaper-operator probe --url https://approved-internal-monitor.example.invalid/metrics
+patreaper-operator probe --url https://approved-internal-monitor.example.invalid/metrics
 # AWS bridge is optional; by default it does not send to Splunk or ack SQS:
-cpatreaper-audit-sqs --help
+patreaper-audit-sqs --help
 ```
 
 An AWS-capable audit worker may be installed using the optional `[aws]` extra; keep

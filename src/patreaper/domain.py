@@ -101,7 +101,7 @@ class ExceptionGrant(Strict):
 
 
 class Policy(Strict):
-    kind: Literal["cpatreaper-policy"] = "cpatreaper-policy"
+    kind: Literal["patreaper-policy"] = "patreaper-policy"
     version: int = Field(gt=0)
     target: str = Field(pattern=r"^[a-f0-9]{64}$")
     requested_by: str = Field(min_length=1, max_length=200)
@@ -199,7 +199,7 @@ def evaluate(
 
 
 class BaselinePlan(Strict):
-    kind: Literal["cpatreaper-baseline"] = "cpatreaper-baseline"
+    kind: Literal["patreaper-baseline"] = "patreaper-baseline"
     safety_binding: str = Field(pattern=r"^[a-f0-9]{64}$")
     target: str
     requested_by: str = Field(min_length=1)

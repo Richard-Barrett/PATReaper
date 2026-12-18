@@ -21,10 +21,10 @@ from typing import Any
 
 import httpx
 
-from cpatreaper.config import Settings, https
-from cpatreaper.domain import SafetyError, canonical, now
-from cpatreaper.go_live import CONDITIONS, check_go_live
-from cpatreaper.release import REQUIRED_GATES, check_release
+from patreaper.config import Settings, https
+from patreaper.domain import SafetyError, canonical, now
+from patreaper.go_live import CONDITIONS, check_go_live
+from patreaper.release import REQUIRED_GATES, check_release
 
 
 ZERO_TARGET = "0" * 64
@@ -96,7 +96,7 @@ HANDOFF_DOCS = {
         - [ ] OIDC issuer/JWKS, access control, approved CA chain, firewall/egress and
               installation permissions validated.
         - [ ] Production config sets 43200-second UTC interval, mutations disabled;
-              audit `cpatreaper-operator check --config ... --database` report.
+              audit `patreaper-operator check --config ... --database` report.
         - [ ] Collect two scheduled run IDs twelve hours apart and verify inventory,
               outcomes, timing, full coverage and alert routing.
         - [ ] Deliberately stop worker; obtain external page and primary/backup
@@ -275,11 +275,11 @@ HANDOFF_DOCS = {
 
 
 def _blocked_templates(target: str) -> dict[str, Any]:
-    cyber = {"kind": "cpatreaper-cyber-risk-808", "target": target,
+    cyber = {"kind": "patreaper-cyber-risk-808", "target": target,
              "requested_by": "REPLACE-REQUESTER", "reviewed_at": None,
              "conditions": {key: {"status": "BLOCKED", "owner": None, "reviewer": None,
                                    "evidence_refs": []} for key in CONDITIONS}}
-    release = {"kind": "cpatreaper-release", "target": target,
+    release = {"kind": "patreaper-release", "target": target,
                "requested_by": "REPLACE-REQUESTER", "starts_at": None, "ends_at": None,
                "go_live": None, "migration_end": None,
                "gates": {key: {"status": "BLOCKED", "owner": None, "reviewer": None, "evidence": None}
@@ -346,7 +346,7 @@ def check(settings: Settings, database: bool = False, require_enforcement: bool 
     if settings.operations_owners is None:
         failures.append("primary_and_secondary_owner_configuration_missing")
     if not settings.destinations or not any(dest.kind == "splunk_hec" for dest in settings.destinations):
-        failures.append("cpatreaper_splunk_destination_not_configured")
+        failures.append("patreaper_splunk_destination_not_configured")
     if not settings.destinations or not any(dest.kind == "signed_webhook" for dest in settings.destinations):
         failures.append("external_owner_notification_relay_not_configured")
     if settings.deployment == "production":
@@ -354,8 +354,8 @@ def check(settings: Settings, database: bool = False, require_enforcement: bool 
             _check_secret_ref("github_app_private_key", settings.app_key_file, warnings, failures)
         if settings.mode == "ghes":
             _check_secret_ref("ghes_admin_credential", settings.ghes_admin_token_file, warnings, failures)
-        if settings.database_url_file or os.environ.get("CPATREAPER_DATABASE_URL_FILE"):
-            _check_secret_ref("database_url_file", os.environ.get("CPATREAPER_DATABASE_URL_FILE") or settings.database_url_file,
+        if settings.database_url_file or os.environ.get("PATREAPER_DATABASE_URL_FILE"):
+            _check_secret_ref("database_url_file", os.environ.get("PATREAPER_DATABASE_URL_FILE") or settings.database_url_file,
                               warnings, failures)
         else:
             warnings.append("database_url_file_not_configured_review_secret_delivery")
@@ -380,7 +380,7 @@ def check(settings: Settings, database: bool = False, require_enforcement: bool 
                 failures.append(name + "_signature_file_not_configured")
                 continue
             try:
-                from cpatreaper.security import verify
+                from patreaper.security import verify
                 signatures = json.loads(Path(signature_path).read_text(encoding="utf-8"))
                 verify(doc, signatures, settings)
             except Exception:
@@ -388,7 +388,7 @@ def check(settings: Settings, database: bool = False, require_enforcement: bool 
     status: dict[str, Any] | None = None
     if database:
         try:
-            from cpatreaper.store import Store
+            from patreaper.store import Store
             with_store = Store(settings)
             try:
                 with_store.check_target()
@@ -424,7 +424,7 @@ def capture_evidence(settings: Settings, output: Path) -> dict[str, Any]:
     """
     if output.exists():
         raise SafetyError("evidence_output_already_exists")
-    from cpatreaper.store import Store
+    from patreaper.store import Store
     store = Store(settings)
     try:
         store.check_target()
@@ -439,12 +439,12 @@ def capture_evidence(settings: Settings, output: Path) -> dict[str, Any]:
     interval_valid = False
     if len(observed) >= 2:
         try:
-            from cpatreaper.domain import instant
+            from patreaper.domain import instant
             spacing = abs((instant(observed[0]["started_at"]) - instant(observed[1]["started_at"])).total_seconds())
             interval_valid = abs(spacing - 43200) <= settings.max_execution_seconds + settings.scheduled_scan_grace_seconds
         except (KeyError, ValueError, TypeError):
             pass
-    report = {"kind": "cpatreaper-unapproved-observation", "created_at": now().isoformat(),
+    report = {"kind": "patreaper-unapproved-observation", "created_at": now().isoformat(),
               "target": settings.target(), "github_requests": 0, "github_mutations": 0,
               "complete_enforcement_runs": public_runs,
               "two_completed_runs_about_twelve_hours_apart": interval_valid,
@@ -482,11 +482,12 @@ def external_probe(url: str, *, expect_enforcement: bool = False, ca_bundle: str
         response = client.get(endpoint)
         if response.status_code != 200 or len(response.content) > 50000:
             raise SafetyError("external_metrics_unavailable")
+        metric_prefix = "patreaper_"
         for line in response.text.splitlines():
             tokens = line.split()
-            if len(tokens) == 2 and tokens[0].startswith("cpatreaper_"):
+            if len(tokens) == 2 and tokens[0].startswith(metric_prefix):
                 try:
-                    data[tokens[0][11:]] = float(tokens[1])
+                    data[tokens[0][len(metric_prefix):]] = float(tokens[1])
                 except ValueError:
                     raise SafetyError("invalid_metrics_numeric_value") from None
     needed = {"worker_healthy": 1, "scheduled_scan_overdue": 0,
@@ -525,20 +526,20 @@ def integration_drill(settings: Settings, destination_name: str, ticket: str, *,
                               "cyber_condition_passed": False, "github_requests": 0}
     if not send:
         return result
-    from cpatreaper.security import secret_file
+    from patreaper.security import secret_file
     secret = secret_file(destination.secret_file)
-    headers = {"Content-Type": "application/json", "X-CPATReaper-Event-ID": identifier}
+    headers = {"Content-Type": "application/json", "X-PATReaper-Event-ID": identifier}
     if destination.kind == "signed_webhook":
         if len(secret) < 32:
             raise SafetyError("notification_hmac_key_too_short")
         timestamp = str(int(now().timestamp()))
         body = canonical(event)
-        headers["X-CPATReaper-Timestamp"] = timestamp
-        headers["X-CPATReaper-Signature"] = "sha256=" + hmac.new(
+        headers["X-PATReaper-Timestamp"] = timestamp
+        headers["X-PATReaper-Signature"] = "sha256=" + hmac.new(
             secret, timestamp.encode() + b"." + body, hashlib.sha256).hexdigest()
     else:
-        body = canonical({"event": event, "source": "cpatreaper-operator-drill",
-                          "sourcetype": "cpatreaper:integration-test"})
+        body = canonical({"event": event, "source": "patreaper-operator-drill",
+                          "sourcetype": "patreaper:integration-test"})
         headers["Authorization"] = "Splunk " + secret.decode("utf-8")
     try:
         with client_factory(timeout=10, follow_redirects=False, verify=settings.ca_bundle_file or True) as client:
@@ -561,7 +562,7 @@ def assemble_signatures(settings: Settings, document_path: Path, cyber_path: Pat
     Existing signatures must come from separately held keys; this command never
     signs documents and cannot turn a BLOCKED evidence record into a PASS.
     """
-    from cpatreaper.security import verify
+    from patreaper.security import verify
     if output.exists():
         raise SafetyError("signatures_output_already_exists")
     try:

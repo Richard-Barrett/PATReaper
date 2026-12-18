@@ -3,10 +3,10 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
 from sqlalchemy import update
-from cpatreaper import schema as s
-from cpatreaper.domain import SafetyError, now
-from cpatreaper.security import Authenticator, secret_file, sign, verify
-from cpatreaper.store import Store
+from patreaper import schema as s
+from patreaper.domain import SafetyError, now
+from patreaper.security import Authenticator, secret_file, sign, verify
+from patreaper.store import Store
 
 def test_dual_signed_policy_imported(lab):
     policy, sha = lab.store.policy()
@@ -153,7 +153,7 @@ def test_lab_key_has_no_cyber_role(lab):
             authenticator.authenticate(value)
 
 def test_oidc_verifies_claims_and_never_trusts_token_roles_without_signature(lab, rsa_key):
-    settings = lab.settings.model_copy(update={'dev_api_key_file': None, 'oidc_issuer': 'https://id.example', 'oidc_audience': 'cpatreaper', 'oidc_jwks_url': 'https://id.example/jwks'})
+    settings = lab.settings.model_copy(update={'dev_api_key_file': None, 'oidc_issuer': 'https://id.example', 'oidc_audience': 'patreaper', 'oidc_jwks_url': 'https://id.example/jwks'})
     authentication = Authenticator(settings)
 
     class Keys:
@@ -162,7 +162,7 @@ def test_oidc_verifies_claims_and_never_trusts_token_roles_without_signature(lab
             return type('Key', (), {'key': rsa_key.public_key()})()
     authentication.jwks = Keys()
     timestamp = int(now().timestamp())
-    claims = {'sub': 'alice', 'iss': 'https://id.example', 'aud': 'cpatreaper', 'iat': timestamp, 'nbf': timestamp, 'exp': timestamp + 300, 'roles': ['cyber']}
+    claims = {'sub': 'alice', 'iss': 'https://id.example', 'aud': 'patreaper', 'iat': timestamp, 'nbf': timestamp, 'exp': timestamp + 300, 'roles': ['cyber']}
     token = jwt.encode(claims, rsa_key, algorithm='RS256')
     assert authentication.authenticate('Bearer ' + token) == ('alice', {'viewer', 'cyber'})
     for change in ({'aud': 'wrong'}, {'iss': 'https://evil.example'}, {'exp': timestamp - 60}, {'roles': 'cyber'}):

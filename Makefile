@@ -11,23 +11,23 @@ lint:
 	$(PYTHON) -m pre_commit run --all-files
 
 typecheck:
-	$(PYTHON) -m mypy --follow-imports=silent src/cpatreaper/domain.py src/cpatreaper/config.py src/cpatreaper/security.py
+	$(PYTHON) -m mypy --follow-imports=silent src/patreaper/domain.py src/patreaper/config.py src/patreaper/security.py
 
 test:
-	$(PYTHON) -m pytest -m 'not integration and not live' --cov=cpatreaper --cov-report=term-missing --cov-report=xml --junitxml=test-results.xml
+	$(PYTHON) -m pytest -m 'not integration and not live' --cov=patreaper --cov-report=term-missing --cov-report=xml --junitxml=test-results.xml
 
 test-postgres:
-	CPATREAPER_REQUIRE_POSTGRES_TESTS=1 $(PYTHON) -m pytest -m integration
+	PATREAPER_REQUIRE_POSTGRES_TESTS=1 $(PYTHON) -m pytest -m integration
 
 security:
-	$(PYTHON) -m bandit -r src/cpatreaper -c pyproject.toml -ll
+	$(PYTHON) -m bandit -r src/patreaper -c pyproject.toml -ll
 	$(PYTHON) -m pip_audit -r requirements-postgres.txt --strict --progress-spinner off
 
 check: lint typecheck test
 
 demo:
-	cpatreaper demo-init --directory .local
-	cpatreaper --config .local/config.json scan
+	patreaper demo-init --directory .local
+	patreaper --config .local/config.json scan
 
 smoke:
 	$(PYTHON) scripts/smoke.py

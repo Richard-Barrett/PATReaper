@@ -13,9 +13,9 @@ from urllib.parse import urlsplit
 import httpx
 import jwt
 
-from cpatreaper.config import Settings
-from cpatreaper.domain import Credential, SafetyError, instant, now
-from cpatreaper.security import secret_file
+from patreaper.config import Settings
+from patreaper.domain import Credential, SafetyError, instant, now
+from patreaper.security import secret_file
 
 
 class Provider(Protocol):
@@ -59,7 +59,7 @@ class GitHubProvider:
 
     def _headers(self, token: str) -> dict[str, str]:
         return {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
-                "X-GitHub-Api-Version": self.settings.api_version, "User-Agent": "CPATReaper/0.2.0"}
+                "X-GitHub-Api-Version": self.settings.api_version, "User-Agent": "PATReaper/0.3.0"}
 
     def _app_jwt(self) -> str:
         timestamp = int(now().timestamp())

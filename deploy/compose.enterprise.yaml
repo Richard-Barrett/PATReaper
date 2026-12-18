@@ -1,31 +1,31 @@
 # Requires an externally provisioned PostgreSQL database and approved secret delivery.
-# No default image: set CPATREAPER_IMAGE to a reviewed immutable registry digest.
+# No default image: set PATREAPER_IMAGE to a reviewed immutable registry digest.
 x-runtime: &runtime
-  image: ${CPATREAPER_IMAGE:?Set an approved image digest}
+  image: ${PATREAPER_IMAGE:?Set an approved image digest}
   user: '10001:10001'
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]
   security_opt: [no-new-privileges:true]
   environment:
-    CPATREAPER_CONFIG: /etc/cpatreaper/config.json
-    CPATREAPER_DATABASE_URL_FILE: /run/secrets/cpatreaper/database-url
+    PATREAPER_CONFIG: /etc/patreaper/config.json
+    PATREAPER_DATABASE_URL_FILE: /run/secrets/patreaper/database-url
   volumes:
-    - ${CPATREAPER_CONFIG_DIR:?Set configuration directory}:/etc/cpatreaper:ro
-    - ${CPATREAPER_SECRETS_DIR:?Set approved injected secret directory}:/run/secrets/cpatreaper:ro
+    - ${PATREAPER_CONFIG_DIR:?Set configuration directory}:/etc/patreaper:ro
+    - ${PATREAPER_SECRETS_DIR:?Set approved injected secret directory}:/run/secrets/patreaper:ro
 services:
   migrate:
     <<: *runtime
     command: [migrate]
   policy:
     <<: *runtime
-    command: [policy-import, /etc/cpatreaper/policy.json, --signatures, /etc/cpatreaper/policy.signatures.json]
+    command: [policy-import, /etc/patreaper/policy.json, --signatures, /etc/patreaper/policy.signatures.json]
     depends_on:
       migrate:
         condition: service_completed_successfully
   api:
     <<: *runtime
-    entrypoint: [python, -m, uvicorn, 'cpatreaper.api:create_app', --factory, --host, 0.0.0.0, --port, '8080', --no-access-log]
+    entrypoint: [python, -m, uvicorn, 'patreaper.api:create_app', --factory, --host, 0.0.0.0, --port, '8080', --no-access-log]
     ports: ['127.0.0.1:8080:8080']
     depends_on:
       policy:

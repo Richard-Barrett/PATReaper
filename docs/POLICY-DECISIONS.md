@@ -1,6 +1,6 @@
 # Policy decisions, exception approval and baseline semantics
 
-`src/cpatreaper/domain.py` contains the pure `evaluate()` policy function. Signing, target binding and durable persistence are separate responsibilities. This separation makes decisions testable without granting network credentials.
+`src/patreaper/domain.py` contains the pure `evaluate()` policy function. Signing, target binding and durable persistence are separate responsibilities. This separation makes decisions testable without granting network credentials.
 
 ```mermaid
 flowchart TD

@@ -30,7 +30,7 @@ def test_live_probe_never_invokes_mutation():
 
 def test_postgres_job_cannot_silently_skip():
     workflow = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text())
-    assert workflow['jobs']['postgres']['env']['CPATREAPER_REQUIRE_POSTGRES_TESTS'] == '1'
+    assert workflow['jobs']['postgres']['env']['PATREAPER_REQUIRE_POSTGRES_TESTS'] == '1'
     assert 'postgres' in workflow['jobs']['required']['needs']
     assert 'security' in workflow['jobs']['required']['needs']
     assert workflow['permissions'] == {'contents': 'read'}
@@ -49,7 +49,7 @@ def test_release_requires_full_ci_and_review_environment():
     assert release['jobs']['publish']['environment'] == 'release'
 
 def test_cli_help_does_not_require_credentials():
-    result = subprocess.run([sys.executable, '-m', 'cpatreaper.cli', '--help'], capture_output=True, text=True, check=True)
+    result = subprocess.run([sys.executable, '-m', 'patreaper.cli', '--help'], capture_output=True, text=True, check=True)
     assert 'baseline-submit' in result.stdout
     assert 'doctor' in result.stdout
 

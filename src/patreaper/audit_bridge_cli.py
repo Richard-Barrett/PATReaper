@@ -13,10 +13,10 @@ from pathlib import Path
 
 import httpx
 
-from cpatreaper.audit_stream import summarize
-from cpatreaper.config import https
-from cpatreaper.domain import SafetyError
-from cpatreaper.security import secret_file
+from patreaper.audit_stream import summarize
+from patreaper.config import https
+from patreaper.domain import SafetyError
+from patreaper.security import secret_file
 
 
 def main() -> int:
@@ -39,13 +39,13 @@ def main() -> int:
             # Never send source files, raw PATs, hashed_token, or bearer credentials.
             with httpx.Client(verify=args.ca_bundle or True, timeout=20, follow_redirects=False) as client:
                 events = [{"event": signal.model_dump(mode="json"),
-                           "source": "github-enterprise-audit-s3", "sourcetype": "cpatreaper:github:audit"}
+                           "source": "github-enterprise-audit-s3", "sourcetype": "patreaper:github:audit"}
                           for signal in signals]
                 # A heartbeat for EVERY processed S3 object makes ingestion
                 # observable even when no PAT was created in that object.
                 events.append({"event": {"kind": "stream_batch_observed", "counts": counts,
                     "batch_id": hashlib.sha256(args.source.read_bytes()).hexdigest()},
-                    "source": "github-enterprise-audit-s3", "sourcetype": "cpatreaper:github:audit-bridge"})
+                    "source": "github-enterprise-audit-s3", "sourcetype": "patreaper:github:audit-bridge"})
                 for event in events:
                     response = client.post(url, json=event,
                         headers={"Authorization": "Splunk " + key.decode()})

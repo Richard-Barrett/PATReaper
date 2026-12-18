@@ -20,9 +20,9 @@ follow-up handoff components. They are safe to demonstrate in a disposable lab.
 
 ```bash
 # No config needed; creates placeholder target and all conditions BLOCKED.
-cpatreaper-operator prepare --output /secure/handoff/cyber-risk-808-first-pass
+patreaper-operator prepare --output /secure/handoff/cyber-risk-808-first-pass
 # With an authorized production config, binds the templates to its target ID.
-cpatreaper-operator prepare --config /etc/cpatreaper/config.json \
+patreaper-operator prepare --config /etc/patreaper/config.json \
   --output /secure/handoff/cyber-risk-808-review
 ```
 
@@ -40,11 +40,11 @@ and independent signatures before any production mutation.
 
 ```bash
 # Verify startup contracts; no external requests made by this command:
-cpatreaper-operator check --config /etc/cpatreaper/config.json
+patreaper-operator check --config /etc/patreaper/config.json
 # Connect ONLY to the configured DB for safe status inspection:
-cpatreaper-operator check --config /etc/cpatreaper/config.json --database
+patreaper-operator check --config /etc/patreaper/config.json --database
 # Credential inventory itself remains read-only (separate tool, with GitHub access):
-cpatreaper --config /etc/cpatreaper/config.json doctor
+patreaper --config /etc/patreaper/config.json doctor
 ```
 
 SPE should carry the `01-SPE-HOSTING.md` packet into the approved change
@@ -66,7 +66,7 @@ actual Alertmanager routes, pages and secondary escalation, kill the worker
 and retain pager acknowledgements. The repo only ships templates.
 
 ```bash
-cpatreaper-operator probe \
+patreaper-operator probe \
   --url https://approved-internal-monitor.example.invalid/metrics \
   --ca-bundle /etc/ssl/certs/approved-ca.pem
 ```
@@ -83,7 +83,7 @@ Use the generated forms and existing guides:
 ### 6. Sign and validate the real evidence
 
 Use an access-controlled evidence system to store true approval references.
-The `cpatreaper check-go-live` and `check-release` commands only check
+The `patreaper check-go-live` and `check-release` commands only check
 *declaration completeness*, not authenticity. The production mutation gate
 verifies signed documents, and human reviewers must validate the referenced
 records. Run fresh negative tests and explicitly authorize the destructive
@@ -113,7 +113,7 @@ When the service has a real database and performed at least two approved
 12-hour enforcement cycles, an operator can save a read-only observation:
 
 ```bash
-cpatreaper-operator evidence --config /etc/cpatreaper/config.json \
+patreaper-operator evidence --config /etc/patreaper/config.json \
   --output /secure/handoff/observations-2026-12-10.json
 ```
 
@@ -132,11 +132,11 @@ used during an approved drill; the notification relay could page responders.
 
 ```bash
 # Inspect generated synthetic metadata without sending anything:
-cpatreaper-operator drill --config /etc/cpatreaper/config.json \
+patreaper-operator drill --config /etc/patreaper/config.json \
   --destination owner-and-security-relay --ticket CHG-REPLACE
 
 # After permission is granted, send the synthetic test to the real relay:
-cpatreaper-operator drill --config /etc/cpatreaper/config.json \
+patreaper-operator drill --config /etc/patreaper/config.json \
   --destination owner-and-security-relay --ticket CHG-REPLACE --send
 # Repeat with --destination splunk after Cyber authorizes the HEC test.
 ```
@@ -149,12 +149,12 @@ to the saved search / pager acknowledgement before signing the condition.
 ### 9. Combine independently issued signatures without manual JSON edits
 
 Cyber and Platform independently create their signatures with their respective
-approved private keys using the existing `cpatreaper sign` command. After the
+approved private keys using the existing `patreaper sign` command. After the
 owners validate the **actual** evidence, an operator can check and combine them:
 
 ```bash
-cpatreaper-operator assemble-signatures \
-  --config /etc/cpatreaper/config.json \
+patreaper-operator assemble-signatures \
+  --config /etc/patreaper/config.json \
   --document /secure/handoff/cyber-risk-808.json \
   --cyber /secure/handoff/cyber.signature.json \
   --platform /secure/handoff/platform.signature.json \

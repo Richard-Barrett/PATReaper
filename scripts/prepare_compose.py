@@ -5,14 +5,14 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from cpatreaper.demo import initialize
+from patreaper.demo import initialize
 
 root = Path(".local")
 if not root.exists():
     initialize(root)
 uid = os.getuid() or 10001
 gid = os.getgid() or 10001
-(root / "compose.env").write_text(f"CPATREAPER_UID={uid}\nCPATREAPER_GID={gid}\n")
+(root / "compose.env").write_text(f"PATREAPER_UID={uid}\nPATREAPER_GID={gid}\n")
 if os.getuid() == 0:
     for path in [root, *root.rglob("*")]:
         os.chown(path, uid, gid)

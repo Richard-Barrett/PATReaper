@@ -22,11 +22,11 @@ Use [the PowerShell guide](QUICKSTART-POWERSHELL.md) to create a feature branch 
 
 ## Create a completely new repository (only if explicitly required)
 
-The simplest route for a new repository is to extract the original ZIP, enter `CPATReaper/`, review source, and use authenticated GitHub CLI:
+The simplest route for a new repository is to extract the original ZIP, enter `PATReaper/`, review source, and use authenticated GitHub CLI:
 
 ```sh
 gh auth login
-python scripts/publish_repository.py --owner YOUR-ORGANIZATION --name CPATReaper
+python scripts/publish_repository.py --owner YOUR-ORGANIZATION --name PATReaper
 ```
 
 Omitting `--owner` uses the authenticated account. `--host github.example.com` selects GHES after authenticating to that host. The script creates a new **private** repository and pushes main. It never overwrites an existing repository or uses force-push. A partial GitHub failure can create a repository before pushing fails; inspect it rather than rerunning with destructive options.

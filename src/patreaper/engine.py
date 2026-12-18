@@ -8,13 +8,13 @@ from uuid import uuid4
 
 from sqlalchemy import insert, select, update
 
-from cpatreaper import schema as s
-from cpatreaper.config import Settings
-from cpatreaper.domain import BaselinePlan, Credential, SafetyError, digest, evaluate, now
-from cpatreaper.github import Provider
-from cpatreaper.release import require_release
-from cpatreaper.security import secret_file, verify
-from cpatreaper.store import Store
+from patreaper import schema as s
+from patreaper.config import Settings
+from patreaper.domain import BaselinePlan, Credential, SafetyError, digest, evaluate, now
+from patreaper.github import Provider
+from patreaper.release import require_release
+from patreaper.security import secret_file, verify
+from patreaper.store import Store
 
 
 def mutation_gate(settings: Settings, store: Store) -> None:

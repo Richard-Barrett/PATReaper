@@ -11,6 +11,15 @@ flowchart LR
 ```
 
 
+## 0.3.0 - Unified PATReaper name (2026-12-18)
+
+- Rename Python distribution, import package, four installed commands, Docker runtime, environment variables, runtime paths, monitoring namespace and webhook headers consistently to `patreaper`.
+- Update CI, infrastructure samples, code, tests, documentation and operator handoff commands.
+- Correct external metrics parsing so the renamed prefix cannot create false unhealthy results.
+- Add a Docker/PAT-free testing guide and controlled deployment/approval migration guide.
+- Preserve prior test evidence byte-for-byte; it is historical and not proof of tests for this rename.
+- This is a breaking integration/identity change; re-sign new approvals and validate monitoring, receivers and existing DB configuration before production rollout.
+
 ## Unreleased — source reliability and security review (2026-12-11)
 
 - Prevent re-dispatch of previously `dispatching`, `uncertain` or `verification_pending` GitHub mutation requests; preserve journal and require verified absence before closing an action. Add regression tests.
@@ -41,7 +50,7 @@ This release does not assert a completed remote publication, real App installati
 
 ## Unreleased - Automated operator handoff and resilient Cyber ingestion (2026-12-10)
 
-- Add a `cpatreaper-operator` CLI for private BLOCKED evidence packets, local configuration and database preflight, externally restricted metrics probes, sanitized runtime observations and explicitly ticketed synthetic Splunk/pager drills.
-- Add optional `cpatreaper-audit-sqs` with AWS workload identity, S3 bucket/prefix allowlisting, bounded gzip/JSON parsing, Splunk HEC batching, at-least-once delivery and acknowledgement only after all HEC requests succeed; no native classic PAT event guarantee is implied.
+- Add a `patreaper-operator` CLI for private BLOCKED evidence packets, local configuration and database preflight, externally restricted metrics probes, sanitized runtime observations and explicitly ticketed synthetic Splunk/pager drills.
+- Add optional `patreaper-audit-sqs` with AWS workload identity, S3 bucket/prefix allowlisting, bounded gzip/JSON parsing, Splunk HEC batching, at-least-once delivery and acknowledgement only after all HEC requests succeed; no native classic PAT event guarantee is implied.
 - Add separately deployed and reviewed AWS worker/role guidance, optional AWS dependency scanning, external monitoring and Alertmanager templates, independent paging and operator handoff runbooks. Protect read-only defaults, signing gates and classic-only default governance.
 - Add offline contract tests and installed CLI smoke checks. Production deployment, Akeyless provenance, actual Splunk event delivery and independent approvals remain **unverified and required**.

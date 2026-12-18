@@ -6,12 +6,12 @@ import time
 from threading import Event, Thread
 from typing import Any
 
-from cpatreaper.config import Settings
-from cpatreaper.domain import SafetyError, digest, now
-from cpatreaper.engine import scan
-from cpatreaper.github import Provider, provider_for
-from cpatreaper.notifications import deliver
-from cpatreaper.store import Store
+from patreaper.config import Settings
+from patreaper.domain import SafetyError, digest, now
+from patreaper.engine import scan
+from patreaper.github import Provider, provider_for
+from patreaper.notifications import deliver
+from patreaper.store import Store
 
 
 def process_job(settings: Settings, store: Store, provider: Provider) -> dict[str, Any] | None:
@@ -79,7 +79,7 @@ def run(settings: Settings, once: bool = False) -> int:
             store.check_target()
             store.recover_jobs()
             store.heartbeat_worker()
-            heartbeat_thread = Thread(target=pulse, name="cpatreaper-worker-heartbeat", daemon=True)
+            heartbeat_thread = Thread(target=pulse, name="patreaper-worker-heartbeat", daemon=True)
             heartbeat_thread.start()
             while not stopped:
                 result = tick(settings, store, provider)

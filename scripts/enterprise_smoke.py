@@ -5,13 +5,13 @@ import os
 import tempfile
 from pathlib import Path
 
-from cpatreaper.config import Settings
-from cpatreaper.github import provider_for
-from cpatreaper.demo import write_private
+from patreaper.config import Settings
+from patreaper.github import provider_for
+from patreaper.demo import write_private
 
 
 def main() -> None:
-    with tempfile.TemporaryDirectory(prefix="cpatreaper-probe-") as directory:
+    with tempfile.TemporaryDirectory(prefix="patreaper-probe-") as directory:
         document = json.loads(os.environ["TEST_CONFIGURATION"])
         document["mutations_enabled"] = False
         document["destinations"] = []

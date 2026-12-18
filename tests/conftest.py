@@ -6,11 +6,11 @@ from typing import Any
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.rsa import generate_private_key
-from cpatreaper.config import Settings
-from cpatreaper.demo import initialize
-from cpatreaper.domain import Credential, SafetyError
-from cpatreaper.security import sign
-from cpatreaper.store import Store
+from patreaper.config import Settings
+from patreaper.demo import initialize
+from patreaper.domain import Credential, SafetyError
+from patreaper.security import sign
+from patreaper.store import Store
 
 class MemoryProvider:
 

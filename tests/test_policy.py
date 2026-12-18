@@ -2,8 +2,8 @@ from copy import deepcopy
 from datetime import datetime, timedelta
 import pytest
 from pydantic import ValidationError
-from cpatreaper.config import Settings
-from cpatreaper.domain import BaselinePlan, Credential, ExceptionGrant, Policy, SafetyError, evaluate, instant, now
+from patreaper.config import Settings
+from patreaper.domain import BaselinePlan, Credential, ExceptionGrant, Policy, SafetyError, evaluate, instant, now
 
 def test_approved_exact_token(lab):
     policy = Policy.model_validate(lab.policy)

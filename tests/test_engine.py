@@ -2,10 +2,10 @@ from copy import deepcopy
 from datetime import timedelta
 import pytest
 from sqlalchemy import insert, update
-from cpatreaper import schema as s
-from cpatreaper.domain import SafetyError, now
-from cpatreaper.engine import baseline_plan, scan, submit_baseline
-from cpatreaper.worker import process_job, tick
+from patreaper import schema as s
+from patreaper.domain import SafetyError, now
+from patreaper.engine import baseline_plan, scan, submit_baseline
+from patreaper.worker import process_job, tick
 
 def enable(lab):
     lab.update_settings(mutations_enabled=True)
@@ -208,7 +208,7 @@ def test_expired_policy_blocks_all_actions(lab):
     doc['starts_at'] = (now() - timedelta(days=2)).isoformat()
     doc['ends_at'] = (now() - timedelta(days=1)).isoformat()
     doc['exceptions'] = []
-    from cpatreaper.domain import digest
+    from patreaper.domain import digest
     with lab.store.transaction() as tx:
         tx.execute(update(s.policies).values(document=doc, signatures=lab.signatures(doc), digest=digest(doc)))
     with pytest.raises(SafetyError, match='not_current'):

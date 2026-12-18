@@ -2,66 +2,66 @@
 # production target only; SPE/Cyber must configure actual pager receivers.
 # Thresholds rely on metrics computed using each deployment's schedule config.
 groups:
-  - name: cpatreaper
+  - name: patreaper
     rules:
-      - alert: CPATReaperMonitoringAbsent
-        expr: absent_over_time(cpatreaper_ready[5m])
+      - alert: PATReaperMonitoringAbsent
+        expr: absent_over_time(patreaper_ready[5m])
         for: 1m
         labels:
           severity: critical
         annotations:
           summary: PATReaper metrics feed unavailable; monitoring blind
-      - alert: CPATReaperWorkerMissingOrStale
-        expr: cpatreaper_worker_healthy == 0 or cpatreaper_worker_heartbeat_age_seconds < 0
+      - alert: PATReaperWorkerMissingOrStale
+        expr: patreaper_worker_healthy == 0 or patreaper_worker_heartbeat_age_seconds < 0
         for: 1m
         labels:
           severity: critical
         annotations:
           summary: Cleanup worker heartbeat has stopped; page SPE without waiting 12 hours
-      - alert: CPATReaperScheduledScanMissed
-        expr: cpatreaper_scheduled_scan_overdue == 1
+      - alert: PATReaperScheduledScanMissed
+        expr: patreaper_scheduled_scan_overdue == 1
         for: 1m
         labels:
           severity: critical
         annotations:
           summary: Required 12-hour UTC scan has not been queued within grace period
-      - alert: CPATReaperEnforcementOverdue
-        expr: cpatreaper_enforcement_overdue == 1 or cpatreaper_enforcement_healthy == 0
+      - alert: PATReaperEnforcementOverdue
+        expr: patreaper_enforcement_overdue == 1 or patreaper_enforcement_healthy == 0
         for: 5m
         labels:
           severity: critical
         annotations:
           summary: No current verified token enforcement; investigate immediately
-      - alert: CPATReaperJobStuck
-        expr: cpatreaper_job_stuck == 1
+      - alert: PATReaperJobStuck
+        expr: patreaper_job_stuck == 1
         for: 1m
         labels:
           severity: critical
         annotations:
           summary: Cleanup job exceeded its bounded execution time
-      - alert: CPATReaperNotificationDeadLetter
-        expr: cpatreaper_dead_notifications > 0 or cpatreaper_oldest_notification_age_seconds > 300
+      - alert: PATReaperNotificationDeadLetter
+        expr: patreaper_dead_notifications > 0 or patreaper_oldest_notification_age_seconds > 300
         for: 1m
         labels:
           severity: critical
         annotations:
           summary: Audit/notification outbox requires intervention
-      - alert: CPATReaperUncertainRevocation
-        expr: cpatreaper_unresolved_actions > 0
+      - alert: PATReaperUncertainRevocation
+        expr: patreaper_unresolved_actions > 0
         for: 5m
         labels:
           severity: critical
         annotations:
           summary: GitHub revocation cannot be confirmed; do not blindly replay
-      - alert: CPATReaperRotationOverdue
-        expr: cpatreaper_rotation_overdue_count > 0
+      - alert: PATReaperRotationOverdue
+        expr: patreaper_rotation_overdue_count > 0
         for: 1m
         labels:
           severity: critical
         annotations:
           summary: Ninety-day credential rotation overdue or evidence not independently verified
-      - alert: CPATReaperRotationEvidenceAwaitingCyber
-        expr: cpatreaper_rotation_pending_review_count > 0
+      - alert: PATReaperRotationEvidenceAwaitingCyber
+        expr: patreaper_rotation_pending_review_count > 0
         for: 24h
         labels:
           severity: warning

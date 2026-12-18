@@ -5,7 +5,7 @@ from urllib.parse import unquote
 
 import pytest
 
-from cpatreaper.config import Settings
+from patreaper.config import Settings
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDES = [ROOT / name for name in ("README.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md")]

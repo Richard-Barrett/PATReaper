@@ -14,13 +14,13 @@ from pydantic import Field
 from sqlalchemy import insert, select
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from cpatreaper import __version__, schema as s
-from cpatreaper.config import Settings
-from cpatreaper.domain import SafetyError, Strict, now
-from cpatreaper.lifecycle import RotationObligation
-from cpatreaper.engine import submit_baseline
-from cpatreaper.security import Authenticator, secret_file, validate_hmac
-from cpatreaper.store import Store
+from patreaper import __version__, schema as s
+from patreaper.config import Settings
+from patreaper.domain import SafetyError, Strict, now
+from patreaper.lifecycle import RotationObligation
+from patreaper.engine import submit_baseline
+from patreaper.security import Authenticator, secret_file, validate_hmac
+from patreaper.store import Store
 
 
 class SanitizedErrors:
@@ -119,7 +119,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         store.close()
 
-    app = FastAPI(title="CPATReaper", version=__version__, docs_url=None, redoc_url=None,
+    app = FastAPI(title="PATReaper", version=__version__, docs_url=None, redoc_url=None,
                   openapi_url=None, lifespan=lifespan)
     app.state.store = store
     app.state.authentication = authentication
@@ -158,9 +158,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> str:
-        return """<!doctype html><html lang="en"><meta charset="utf-8"><title>CPATReaper</title>
+        return """<!doctype html><html lang="en"><meta charset="utf-8"><title>PATReaper</title>
         <style>body{font:18px system-ui;max-width:850px;margin:64px auto;padding:24px;line-height:1.6}
-        code{background:#eee;padding:4px}h1{font-size:44px}</style><h1>CPATReaper</h1>
+        code{background:#eee;padding:4px}h1{font-size:44px}</style><h1>PATReaper</h1>
         <p>Classic PAT governance by default; opt-in fine-grained organization access. Signed approvals. Verified outcomes.</p>
         <p>The service is running. Installation and deployment instructions are in the repository's
         <code>docs/INSTALL.md</code>. This page does not assert enforcement readiness.</p>
@@ -205,10 +205,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "rotation_overdue_count": status["rotation_overdue_count"],
                 "rotation_pending_review_count": status["rotation_pending_review_count"],
             }
-            text = "".join(f"cpatreaper_{key} {value}\n" for key, value in metrics_values.items())
+            text = "".join(f"patreaper_{key} {value}\n" for key, value in metrics_values.items())
             return PlainTextResponse(text)
         except Exception:
-            return PlainTextResponse("cpatreaper_ready 0\n", status_code=503)
+            return PlainTextResponse("patreaper_ready 0\n", status_code=503)
 
     @app.get("/v1/openapi")
     def openapi(identity: tuple[str, set[str]] = Depends(principal)) -> dict[str, Any]:
@@ -317,13 +317,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/hooks/security-findings", status_code=202)
     async def finding_hook(request: Request) -> dict[str, str]:
         body = await request.body()
-        timestamp = request.headers.get("x-cpatreaper-timestamp", "")
+        timestamp = request.headers.get("x-patreaper-timestamp", "")
         try:
             if abs(now().timestamp() - int(timestamp)) > 300:
                 raise ValueError("stale")
         except ValueError as exc:
             raise HTTPException(400, "finding_timestamp_invalid") from exc
-        validate_hmac(timestamp.encode() + b"." + body, request.headers.get("x-cpatreaper-signature", ""),
+        validate_hmac(timestamp.encode() + b"." + body, request.headers.get("x-patreaper-signature", ""),
                       secret_file(settings.security_finding_secret_file))
         try:
             finding = Finding.model_validate_json(body)

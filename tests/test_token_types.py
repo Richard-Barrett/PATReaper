@@ -7,10 +7,10 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from cpatreaper.config import Settings
-from cpatreaper.domain import Policy, SafetyError, evaluate, now
-from cpatreaper.engine import baseline_plan, submit_baseline
-from cpatreaper.github import GitHubProvider
+from patreaper.config import Settings
+from patreaper.domain import Policy, SafetyError, evaluate, now
+from patreaper.engine import baseline_plan, submit_baseline
+from patreaper.github import GitHubProvider
 
 
 def test_classic_is_the_default_and_preserves_legacy_target(cloud_settings):
@@ -166,9 +166,9 @@ def test_baseline_is_intentionally_classic_only(lab):
 
 def test_fine_grained_finding_is_type_aware_and_old_findings_default_classic(lab):
     from sqlalchemy import insert, select
-    from cpatreaper import schema
-    from cpatreaper.api import Finding
-    from cpatreaper.engine import scan
+    from patreaper import schema
+    from patreaper.api import Finding
+    from patreaper.engine import scan
 
     same_id = lab.provider.credentials[0].model_copy(update={
         "token_type": "fine_grained", "effect": "remove_organization_fine_grained"})
@@ -208,7 +208,7 @@ def test_migration_backfills_old_compromise_findings_as_classic(tmp_path):
     from sqlalchemy import create_engine, text
 
     database = create_engine(f"sqlite:///{tmp_path / 'old-findings.db'}")
-    script = Path(__file__).resolve().parents[1] / "src/cpatreaper/migrations"
+    script = Path(__file__).resolve().parents[1] / "src/patreaper/migrations"
     config = Config()
     config.set_main_option("script_location", str(script))
     with database.begin() as connection:

@@ -23,7 +23,7 @@ def run(args: list[str], *, env: dict[str, str], check: bool = True) -> subproce
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--owner", help="GitHub user or organization; defaults to authenticated user")
-    parser.add_argument("--name", default="CPATReaper")
+    parser.add_argument("--name", default="PATReaper")
     parser.add_argument("--host", default="github.com")
     args = parser.parse_args()
     if not shutil.which("gh") or not shutil.which("git"):
@@ -45,8 +45,8 @@ def main() -> int:
         if not (ROOT / ".git").exists():
             run(["git", "init", "-b", "main"], env=env)
             run(["git", "add", "."], env=env)
-            run(["git", "-c", "user.name=CPATReaper initial import", "-c", "user.email=cpatreaper@users.noreply.github.com",
-                 "commit", "-m", "Initialize CPATReaper application, tests and guarded release workflows"], env=env)
+            run(["git", "-c", "user.name=PATReaper initial import", "-c", "user.email=patreaper@users.noreply.github.com",
+                 "commit", "-m", "Initialize PATReaper application, tests and guarded release workflows"], env=env)
         if run(["git", "status", "--porcelain"], env=env).stdout.strip():
             parser.error("Working tree is not clean. Review and commit local changes before publishing.")
         if run(["git", "remote"], env=env).stdout.strip():

@@ -25,7 +25,7 @@ Classic-only behavior is the default (`token_types: ["classic"]`). Opt-in fine-g
 
 ## 2. Register the private GitHub App for Cloud SAML
 
-An authorized organization or enterprise administrator registers the App through GitHub settings. Requested display name: **CPATReaper**; name availability is not verified. Prefer organizational ownership and named app managers over an employee-owned app.
+An authorized organization or enterprise administrator registers the App through GitHub settings. Requested display name: **PATReaper**; name availability is not verified. Prefer organizational ownership and named app managers over an employee-owned app.
 
 Set a real internal service/homepage URL. No user OAuth callback is used by this worker. Installation lifecycle webhooks are optional; when enabled, use the public HTTPS reverse-proxy URL ending `/hooks/github` and a strong random webhook secret. The webhook handler validates GitHub's HMAC signature and deduplicates delivery IDs. It never trusts a webhook to install an unknown organization or enable enforcement. Installation lifecycle notifications are not classic-PAT-creation webhooks.
 
@@ -33,7 +33,7 @@ For default **classic** observation, request **Organization permissions / Admini
 
 Install only into the approved organizations and record the App ID and installation IDs. An enterprise installation is not a substitute for each organization installation used here. The `organizations` configuration explicitly maps slug to installation ID; tokens are minted and cached separately for those installations. The implementation does not automatically expand scope to new installations.
 
-Generate a private key in GitHub, move it directly to approved Akeyless storage, and use the approved injector/agent/workload identity to mount it into the runtime. CPATReaper reads a configured file and keeps generated installation tokens in memory; it does not implement an Akeyless SDK. Never commit the PEM file or place its contents into environment examples, tickets, logs or workflow files.
+Generate a private key in GitHub, move it directly to approved Akeyless storage, and use the approved injector/agent/workload identity to mount it into the runtime. PATReaper reads a configured file and keeps generated installation tokens in memory; it does not implement an Akeyless SDK. Never commit the PEM file or place its contents into environment examples, tickets, logs or workflow files.
 
 Set `webhook_secret_file` only when configuring the matching webhook secret. Keep that secret separate from the App private key and approval signing keys.
 
@@ -49,14 +49,14 @@ For private corporate CAs set `ca_bundle_file`; never disable TLS verification. 
 
 Copy an example to a protected configuration path outside source control. Replace every placeholder. Default `deployment` is `lab` and `mutations_enabled` is false so sandbox validation does not require fabricated production signoffs.
 
-Create a dedicated PostgreSQL database for this target. Inject its URL through `CPATREAPER_DATABASE_URL_FILE` or `CPATREAPER_DATABASE_URL`; production requires the `postgresql+psycopg://` driver. Configure verified TLS, least-privilege database roles, backup/restore and approved retention in the infrastructure. The application does not configure those database controls for you.
+Create a dedicated PostgreSQL database for this target. Inject its URL through `PATREAPER_DATABASE_URL_FILE` or `PATREAPER_DATABASE_URL`; production requires the `postgresql+psycopg://` driver. Configure verified TLS, least-privilege database roles, backup/restore and approved retention in the infrastructure. The application does not configure those database controls for you.
 
 Use a separately authorized migration job:
 
 ```sh
-cpatreaper --config /etc/cpatreaper/config.json migrate
-cpatreaper --config /etc/cpatreaper/config.json target
-cpatreaper --config /etc/cpatreaper/config.json doctor
+patreaper --config /etc/patreaper/config.json migrate
+patreaper --config /etc/patreaper/config.json target
+patreaper --config /etc/patreaper/config.json doctor
 ```
 
 `doctor` makes read requests only and reports counts/effects, not secret values. It does not certify complete enterprise coverage. Use the target fingerprint printed by `target` when constructing the policy and release evidence. Database target binding prevents one deployment accidentally reading another target's policy state.
@@ -70,16 +70,16 @@ Create the policy from `config/policy.example.json`. Resolve numeric GitHub owne
 Each independent approver signs the identical reviewed document:
 
 ```sh
-cpatreaper sign policy.json --key-id cyber --private-key /approved/cyber-signing-key --output cyber.signature.json
-cpatreaper sign policy.json --key-id platform --private-key /approved/platform-signing-key --output platform.signature.json
+patreaper sign policy.json --key-id cyber --private-key /approved/cyber-signing-key --output cyber.signature.json
+patreaper sign policy.json --key-id platform --private-key /approved/platform-signing-key --output platform.signature.json
 python - <<'PY'
 import json
 from pathlib import Path
 signatures = [json.loads(Path(name).read_text()) for name in ('cyber.signature.json', 'platform.signature.json')]
 Path('policy.signatures.json').write_text(json.dumps(signatures, indent=2) + '\n')
 PY
-cpatreaper --config /etc/cpatreaper/config.json policy-import policy.json --signatures policy.signatures.json
-cpatreaper --config /etc/cpatreaper/config.json scan
+patreaper --config /etc/patreaper/config.json policy-import policy.json --signatures policy.signatures.json
+patreaper --config /etc/patreaper/config.json scan
 ```
 
 Review inventory coverage, candidates, metadata holds and request budgets before any mutation. Updating a policy requires a greater version and fresh independent signatures; do not edit the database. Keep installed signing tools and trust-store updates under change control.

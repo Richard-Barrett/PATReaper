@@ -6,10 +6,10 @@ import json
 import httpx
 import pytest
 
-from cpatreaper.domain import SafetyError
-from cpatreaper.go_live import CONDITIONS, check_go_live
-from cpatreaper.operator_cli import check, external_probe, main, prepare
-from cpatreaper.release import REQUIRED_GATES
+from patreaper.domain import SafetyError
+from patreaper.go_live import CONDITIONS, check_go_live
+from patreaper.operator_cli import check, external_probe, main, prepare
+from patreaper.release import REQUIRED_GATES
 
 
 def test_generated_handoff_starts_blocked_and_never_overwrites(tmp_path, lab):
@@ -67,8 +67,8 @@ def test_probe_checks_heartbeat_schedule_and_enforcement():
         def get(self, url):
             assert url == "https://internal.example.invalid/metrics"
             return httpx.Response(200, text="\n".join([
-                "cpatreaper_worker_healthy 1", "cpatreaper_scheduled_scan_overdue 0",
-                "cpatreaper_job_stuck 0", "cpatreaper_ready 1", "cpatreaper_enforcement_healthy 0"]))
+                "patreaper_worker_healthy 1", "patreaper_scheduled_scan_overdue 0",
+                "patreaper_job_stuck 0", "patreaper_ready 1", "patreaper_enforcement_healthy 0"]))
     okay = external_probe("https://internal.example.invalid/metrics", client_factory=FakeClient)
     assert okay["healthy"] is True
     blocked = external_probe("https://internal.example.invalid/metrics", expect_enforcement=True,
@@ -107,7 +107,7 @@ def test_operator_command_generates_clean_shell_handoff(tmp_path, capsys):
 
 
 def test_capture_evidence_excludes_credential_and_starts_unapproved(lab, tmp_path):
-    from cpatreaper.operator_cli import capture_evidence
+    from patreaper.operator_cli import capture_evidence
     destination = tmp_path / "approved-private-path" / "observation.json"
     result = capture_evidence(lab.settings, destination)
     evidence = json.loads(destination.read_text())
@@ -121,8 +121,8 @@ def test_capture_evidence_excludes_credential_and_starts_unapproved(lab, tmp_pat
 
 
 def test_integration_drill_is_dry_run_until_send(lab):
-    from cpatreaper.config import Destination
-    from cpatreaper.operator_cli import integration_drill
+    from patreaper.config import Destination
+    from patreaper.operator_cli import integration_drill
     settings = lab.settings.model_copy(update={"destinations": (Destination(
         name="oncall", kind="signed_webhook", url="https://relay.example.invalid/events",
         secret_file="/not/available"),)})
@@ -136,8 +136,8 @@ def test_integration_drill_is_dry_run_until_send(lab):
 def test_integration_drill_uses_signed_synthetic_payload_and_requires_receipt(lab, tmp_path):
     import hmac
     from hashlib import sha256
-    from cpatreaper.config import Destination
-    from cpatreaper.operator_cli import integration_drill
+    from patreaper.config import Destination
+    from patreaper.operator_cli import integration_drill
     secret_path = tmp_path / "vault-synthetic"
     secret_path.write_text("synthetic-non-secret-material-of-adequate-length")
     settings = lab.settings.model_copy(update={"destinations": (Destination(
@@ -155,9 +155,9 @@ def test_integration_drill_uses_signed_synthetic_payload_and_requires_receipt(la
             seen.append((url, content, headers))
             assert b"synthetic" in content and b"ghp_" not in content
             assert "Authorization" not in headers
-            expected = hmac.new(secret_path.read_bytes(), headers["X-CPATReaper-Timestamp"].encode() + b"." + content,
+            expected = hmac.new(secret_path.read_bytes(), headers["X-PATReaper-Timestamp"].encode() + b"." + content,
                                 sha256).hexdigest()
-            assert headers["X-CPATReaper-Signature"] == "sha256=" + expected
+            assert headers["X-PATReaper-Signature"] == "sha256=" + expected
             return httpx.Response(202)
     result = integration_drill(settings, "oncall", "CHG-12345", send=True, client_factory=Accepted)
     assert result["http_accepted"] is True
@@ -166,8 +166,8 @@ def test_integration_drill_uses_signed_synthetic_payload_and_requires_receipt(la
 
 
 def test_integration_drill_splunk_http_acceptance_not_index_proof(lab, tmp_path):
-    from cpatreaper.config import Destination
-    from cpatreaper.operator_cli import integration_drill
+    from patreaper.config import Destination
+    from patreaper.operator_cli import integration_drill
     secret_path = tmp_path / "hec-key"
     secret_path.write_text("synthetic-Hec-token")
     settings = lab.settings.model_copy(update={"destinations": (Destination(
@@ -196,13 +196,13 @@ def test_integration_drill_splunk_http_acceptance_not_index_proof(lab, tmp_path)
 
 
 def test_production_preflight_refuses_forged_or_unavailable_signatures(cloud_settings, tmp_path):
-    from cpatreaper.config import Settings
-    from cpatreaper.operator_cli import check
-    from cpatreaper.domain import now
+    from patreaper.config import Settings
+    from patreaper.operator_cli import check
+    from patreaper.domain import now
     profile = cloud_settings.model_dump(mode="json")
     profile.update(deployment="production", scan_interval_seconds=43200,
                    dev_sqlite_url=None, dev_api_key_file=None,
-                   oidc_issuer="https://id.example.invalid", oidc_audience="cpatreaper",
+                   oidc_issuer="https://id.example.invalid", oidc_audience="patreaper",
                    oidc_jwks_url="https://id.example.invalid/keys",
                    operations_owners={"primary_subject": "spe-role-A", "secondary_subject": "spe-role-B",
                                       "runbook_url": "https://runbook.example.invalid/oncall"},
@@ -211,12 +211,12 @@ def test_production_preflight_refuses_forged_or_unavailable_signatures(cloud_set
                    cyber_risk_808_evidence_file=str(tmp_path / "cyber.json"),
                    cyber_risk_808_signatures_file=str(tmp_path / "cyber.signatures.json"))
     settings = Settings.model_validate(profile)
-    cyber = {"kind": "cpatreaper-cyber-risk-808", "target": settings.target(),
+    cyber = {"kind": "patreaper-cyber-risk-808", "target": settings.target(),
              "requested_by": "requester", "reviewed_at": now().isoformat(),
              "conditions": {name: {"status": "PASS", "owner": "SPE person",
                                    "reviewer": "Cyber person", "evidence_refs": ["change://CHG-98765"]}
                             for name in CONDITIONS}}
-    release = {"kind": "cpatreaper-release", "target": settings.target(),
+    release = {"kind": "patreaper-release", "target": settings.target(),
                "starts_at": now().isoformat(), "ends_at": "2099-01-01T00:00:00+00:00",
                "go_live": "2026-12-10T00:00:00+00:00", "migration_end": "2027-02-10T00:00:00+00:00",
                "gates": {name: {"status": "PASS", "owner": "SPE person",
@@ -233,8 +233,8 @@ def test_production_preflight_refuses_forged_or_unavailable_signatures(cloud_set
 
 
 def test_signature_assembly_validates_keys_roles_and_target(lab, tmp_path):
-    from cpatreaper.operator_cli import assemble_signatures
-    from cpatreaper.security import verify
+    from patreaper.operator_cli import assemble_signatures
+    from patreaper.security import verify
     document = dict(lab.policy)
     document["target"] = lab.settings.target()
     signatures = lab.signatures(document)

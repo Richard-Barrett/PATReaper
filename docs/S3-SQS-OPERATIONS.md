@@ -37,7 +37,7 @@ unit test is not proof of enterprise coverage.
    still be enterprise-sensitive and should not enter a public repository.
 4. Supply Splunk HEC credential through Akeyless-injected **read-only file**;
    do not place Splunk or AWS keys in command arguments, commits or logs.
-5. Build/scan/sign an isolated runtime with the optional `cpatreaper[aws]` extra
+5. Build/scan/sign an isolated runtime with the optional `patreaper[aws]` extra
    and an immutable reviewed image digest. Do not mount GitHub App private keys,
    PATs or production database secrets into this AWS bridge.
 6. Enable separate monitoring of SQS oldest message age, visible backlog,
@@ -48,11 +48,11 @@ unit test is not proof of enterprise coverage.
 
 ```bash
 # From an approved machine with a read-only AWS role (no SQS ack/HEC send):
-cpatreaper-audit-sqs --queue-url 'https://sqs.REGION.amazonaws.com/ACCOUNT/QUEUE' \
+patreaper-audit-sqs --queue-url 'https://sqs.REGION.amazonaws.com/ACCOUNT/QUEUE' \
   --bucket 'REPLACE_APPROVED_BUCKET' --prefix 'REPLACE_APPROVED_PREFIX/'
 
 # After Cyber authorizes Splunk delivery and SQS acknowledgement:
-cpatreaper-audit-sqs --queue-url 'https://sqs.REGION.amazonaws.com/ACCOUNT/QUEUE' \
+patreaper-audit-sqs --queue-url 'https://sqs.REGION.amazonaws.com/ACCOUNT/QUEUE' \
   --bucket 'REPLACE_APPROVED_BUCKET' --prefix 'REPLACE_APPROVED_PREFIX/' \
   --send --hec-url 'https://splunk-hec.example.invalid/services/collector/event' \
   --hec-secret-file '/run/secrets/audit/splunk-hec'
@@ -65,9 +65,9 @@ service. `deploy/audit-sqs.compose.yaml` supplies optional `audit-sqs-probe` and
 ```bash
 # Build only in the approved build environment and replace placeholders:
 docker build -f deploy/Dockerfile.audit-sqs \
-  --build-arg CPATREAPER_BASE_IMAGE='REPLACE_APPROVED_IMAGE@sha256:...' \
+  --build-arg PATREAPER_BASE_IMAGE='REPLACE_APPROVED_IMAGE@sha256:...' \
   -t 'REPLACE_APPROVED_PRIVATE_REGISTRY/bridge:reviewed' .
-# Obtain approved digest by scanning/signing, then set CPATREAPER_AWS_IMAGE to it.
+# Obtain approved digest by scanning/signing, then set PATREAPER_AWS_IMAGE to it.
 ```
 
 The bridge consumes up to ten SQS notifications per receive, but defaults to

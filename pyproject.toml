@@ -3,8 +3,8 @@ requires = ["setuptools>=77,<83"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cpatreaper"
-version = "0.2.0"
+name = "patreaper"
+version = "0.3.0"
 description = "Auditable, dry-run-first GitHub classic PAT governance application"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -18,10 +18,10 @@ dependencies = [
 ]
 
 [project.scripts]
-cpatreaper = "cpatreaper.cli:main"
-cpatreaper-audit-bridge = "cpatreaper.audit_bridge_cli:main"
-cpatreaper-audit-sqs = "cpatreaper.audit_sqs:main"
-cpatreaper-operator = "cpatreaper.operator_cli:main"
+patreaper = "patreaper.cli:main"
+patreaper-audit-bridge = "patreaper.audit_bridge_cli:main"
+patreaper-audit-sqs = "patreaper.audit_sqs:main"
+patreaper-operator = "patreaper.operator_cli:main"
 
 [project.optional-dependencies]
 postgres = ["psycopg[binary]>=3.2,<4"]
@@ -38,7 +38,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-cpatreaper = ["migrations/*.py", "migrations/*.mako", "migrations/versions/*.py"]
+patreaper = ["migrations/*.py", "migrations/*.mako", "migrations/versions/*.py"]
 
 [tool.ruff]
 target-version = "py312"
@@ -56,7 +56,7 @@ filterwarnings = ["error", "ignore:.*on_event.*:DeprecationWarning"]
 
 [tool.coverage.run]
 branch = true
-source = ["cpatreaper"]
+source = ["patreaper"]
 omit = ["*/migrations/*"]
 
 [tool.coverage.report]
@@ -67,7 +67,7 @@ exclude_also = ["if TYPE_CHECKING:", "if __name__ == .__main__.:"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["src/cpatreaper"]
+files = ["src/patreaper"]
 exclude = ["migrations/"]
 
 [tool.bandit]

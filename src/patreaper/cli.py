@@ -6,17 +6,17 @@ import json
 from pathlib import Path
 from typing import Any
 
-from cpatreaper.config import Settings
-from cpatreaper.demo import initialize
-from cpatreaper.domain import SafetyError, digest
-from cpatreaper.engine import baseline_plan, scan, submit_baseline
-from cpatreaper.go_live import check_go_live
-from cpatreaper.github import Provider, provider_for
-from cpatreaper.notifications import deliver
-from cpatreaper.release import check_release
-from cpatreaper.security import sign
-from cpatreaper.store import Store
-from cpatreaper.worker import run
+from patreaper.config import Settings
+from patreaper.demo import initialize
+from patreaper.domain import SafetyError, digest
+from patreaper.engine import baseline_plan, scan, submit_baseline
+from patreaper.go_live import check_go_live
+from patreaper.github import Provider, provider_for
+from patreaper.notifications import deliver
+from patreaper.release import check_release
+from patreaper.security import sign
+from patreaper.store import Store
+from patreaper.worker import run
 
 
 def read(path: str) -> Any:
@@ -24,7 +24,7 @@ def read(path: str) -> Any:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="cpatreaper")
+    parser = argparse.ArgumentParser(prog="patreaper")
     parser.add_argument("--config")
     sub = parser.add_subparsers(dest="command", required=True)
     demo = sub.add_parser("demo-init", help="Create a NEW offline lab directory with disposable keys")

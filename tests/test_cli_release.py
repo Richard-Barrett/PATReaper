@@ -3,14 +3,14 @@ import sys
 from copy import deepcopy
 from datetime import timedelta
 import pytest
-from cpatreaper.cli import main
-from cpatreaper.domain import SafetyError, now
-from cpatreaper.release import REQUIRED_GATES, check_release, require_release
-from cpatreaper.go_live import CONDITIONS, check_go_live
+from patreaper.cli import main
+from patreaper.domain import SafetyError, now
+from patreaper.release import REQUIRED_GATES, check_release, require_release
+from patreaper.go_live import CONDITIONS, check_go_live
 
 def invoke(lab, monkeypatch, arguments):
     (lab.path / 'config.json').write_text(lab.settings.model_dump_json())
-    monkeypatch.setattr(sys, 'argv', ['cpatreaper', '--config', str(lab.path / 'config.json'), *arguments])
+    monkeypatch.setattr(sys, 'argv', ['patreaper', '--config', str(lab.path / 'config.json'), *arguments])
     return main()
 
 @pytest.mark.parametrize('command', ['migrate', 'target', 'scan', 'doctor'])
@@ -55,7 +55,7 @@ def test_cli_demo_refuses_overwrite_and_leaks_no_key(lab, monkeypatch, capsys):
 
 def evidence(lab):
     timestamp = now()
-    return {'kind': 'cpatreaper-release', 'target': lab.settings.target(), 'requested_by': 'requester', 'starts_at': (timestamp - timedelta(minutes=1)).isoformat(), 'ends_at': (timestamp + timedelta(days=1)).isoformat(), 'go_live': timestamp.isoformat(), 'migration_end': (timestamp + timedelta(days=20)).isoformat(), 'gates': {key: {'status': 'PASS', 'owner': 'Named owner', 'reviewer': 'Independent reviewer', 'evidence': 'evidence://verified/test'} for key in REQUIRED_GATES}}
+    return {'kind': 'patreaper-release', 'target': lab.settings.target(), 'requested_by': 'requester', 'starts_at': (timestamp - timedelta(minutes=1)).isoformat(), 'ends_at': (timestamp + timedelta(days=1)).isoformat(), 'go_live': timestamp.isoformat(), 'migration_end': (timestamp + timedelta(days=20)).isoformat(), 'gates': {key: {'status': 'PASS', 'owner': 'Named owner', 'reviewer': 'Independent reviewer', 'evidence': 'evidence://verified/test'} for key in REQUIRED_GATES}}
 
 def test_release_register_checks_status_and_independence(lab):
     document = evidence(lab)
@@ -68,7 +68,7 @@ def test_release_register_checks_status_and_independence(lab):
     assert check_release({}, lab.settings)
 
 def cyber_evidence(lab):
-    return {'kind': 'cpatreaper-cyber-risk-808', 'target': lab.settings.target(),
+    return {'kind': 'patreaper-cyber-risk-808', 'target': lab.settings.target(),
             'requested_by': 'requester', 'reviewed_at': now().isoformat(),
             'conditions': {key: {'status': 'PASS', 'owner': 'Named SPE owner',
                 'reviewer': 'Independent Cyber reviewer',
@@ -113,7 +113,7 @@ def test_cli_release_fails_for_unverified_document(lab, monkeypatch):
 def test_unconfirmed_release_example_is_blocked(lab):
     from pathlib import Path
     import json
-    from cpatreaper.release import check_release
+    from patreaper.release import check_release
     example = Path(__file__).resolve().parents[1] / 'config/release-gates.example.json'
     problems = check_release(json.loads(example.read_text()), lab.settings)
     assert 'release_dates_unconfirmed' in problems

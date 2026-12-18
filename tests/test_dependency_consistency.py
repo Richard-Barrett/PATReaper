@@ -78,5 +78,5 @@ def test_optional_aws_ingress_and_audit_contracts():
     assert "boto3>=1.44.22,<2" in requirements
     ci = (ROOT / ".github/workflows/ci.yml").read_text()
     assert "pip_audit -r requirements-aws.txt" in ci
-    assert "cpatreaper-audit-sqs" in project["project"]["scripts"]
-    assert "cpatreaper-operator" in project["project"]["scripts"]
+    assert "patreaper-audit-sqs" in project["project"]["scripts"]
+    assert "patreaper-operator" in project["project"]["scripts"]

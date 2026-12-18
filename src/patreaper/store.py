@@ -17,11 +17,11 @@ from alembic.config import Config
 from sqlalchemy import create_engine, event, func, insert, select, text, update
 from sqlalchemy.engine import Connection
 
-from cpatreaper import schema as s
-from cpatreaper.config import Settings
-from cpatreaper.domain import Policy, SafetyError, digest, instant, now
-from cpatreaper.lifecycle import RotationObligation, reminder_stage
-from cpatreaper.security import reject_secrets, verify
+from patreaper import schema as s
+from patreaper.config import Settings
+from patreaper.domain import Policy, SafetyError, digest, instant, now
+from patreaper.lifecycle import RotationObligation, reminder_stage
+from patreaper.security import reject_secrets, verify
 
 
 class Store:
@@ -94,7 +94,7 @@ class Store:
                     connection.commit()
         else:
             filename = hashlib.sha256((self.url + name).encode()).hexdigest() + ".lock"
-            path = Path(tempfile.gettempdir()) / ("cpatreaper-" + filename)
+            path = Path(tempfile.gettempdir()) / ("patreaper-" + filename)
             with path.open("a+") as handle:
                 try:
                     fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)

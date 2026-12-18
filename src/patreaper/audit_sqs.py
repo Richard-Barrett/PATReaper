@@ -17,10 +17,10 @@ from urllib.parse import unquote_plus, urlsplit
 
 import httpx
 
-from cpatreaper.audit_stream import MAX_COMPRESSED_BYTES, AuditSignal, summarize_bytes
-from cpatreaper.config import https
-from cpatreaper.domain import SafetyError
-from cpatreaper.security import secret_file
+from patreaper.audit_stream import MAX_COMPRESSED_BYTES, AuditSignal, summarize_bytes
+from patreaper.config import https
+from patreaper.domain import SafetyError
+from patreaper.security import secret_file
 
 MAX_SQS_BODY = 262144
 MAX_OBJECTS_PER_NOTICE = 10
@@ -101,9 +101,9 @@ def send_hec(signals: list[AuditSignal], counts: dict[str, int], batch_id: str,
     secret = secret_file(secret_path).decode("utf-8")
     headers = {"Authorization": "Splunk " + secret, "Content-Type": "application/json"}
     packets = [{"event": signal.model_dump(mode="json"), "source": "github-enterprise-audit-s3",
-                "sourcetype": "cpatreaper:github:audit"} for signal in signals]
+                "sourcetype": "patreaper:github:audit"} for signal in signals]
     packets.append({"event": {"kind": "stream_batch_observed", "batch_id": batch_id, "counts": counts},
-                    "source": "github-enterprise-audit-s3", "sourcetype": "cpatreaper:github:audit-bridge"})
+                    "source": "github-enterprise-audit-s3", "sourcetype": "patreaper:github:audit-bridge"})
     with client_factory(verify=ca_bundle or True, timeout=20, follow_redirects=False) as client:
         for start in range(0, len(packets), BATCH_SIZE):
             # Splunk HEC event endpoint accepts several newline-separated JSON event objects.

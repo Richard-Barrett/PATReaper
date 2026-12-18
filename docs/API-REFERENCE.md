@@ -1,6 +1,6 @@
 # Control-plane HTTP API reference
 
-The FastAPI application is created via `cpatreaper.api:create_app --factory`. Use the generated `/v1/openapi` and the source in `src/cpatreaper/api.py` as the authoritative request/response schema; this page is an operator map, not a substitute for OpenAPI. Production API authentication uses configured RS256 OIDC and role-based authorization.
+The FastAPI application is created via `patreaper.api:create_app --factory`. Use the generated `/v1/openapi` and the source in `src/patreaper/api.py` as the authoritative request/response schema; this page is an operator map, not a substitute for OpenAPI. Production API authentication uses configured RS256 OIDC and role-based authorization.
 
 ```mermaid
 sequenceDiagram

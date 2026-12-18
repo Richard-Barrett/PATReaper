@@ -32,7 +32,7 @@ Production mutation requires this record to match the target, be current, contai
 | G10 | Fixed cadence and residual exposure accepted | Cyber + SPE | Measured latency/rate budget, between-scan and outage risk, monitoring and containment targets |
 | G11 | Expiration controls effective | Platform Engineering | Actual token expiry, native policy, exception cutoff and no unlimited approvals |
 | G12 | GitHub native audit feed in Splunk | Cyber logging owner | Creation/authorization/use/admin coverage samples where available, request auditing and missing-event disclosures |
-| G13 | CPATReaper evidence retained externally | Cyber logging owner | Indexed events, trusted chain anchors/WORM protection, retention and tamper tests |
+| G13 | PATReaper evidence retained externally | Cyber logging owner | Indexed events, trusted chain anchors/WORM protection, retention and tamper tests |
 | G14 | Compromised-token detection tested | Cyber + Wiz service owner | Provenance/mapping/false positives, approved-token override, protected-service incident response and verified disabling |
 | G15 | Failure response and staff training proved | SPE | Independent monitoring, primary/backup named rota, outage exercise and acknowledgement evidence |
 | G16 | Named discovery/migration revocation owners | Assessment and migration leads | Actual individual ownership for use cases 1 and 2, including partner responsibilities |
@@ -70,7 +70,7 @@ Production mutation requires this record to match the target, be current, contai
 
 A release can prove readiness for a future deadline without falsely marking the future revocation complete. Schedule and exercise the mechanism, name the owner, then attach actual completion evidence when the obligation becomes due.
 
-Run `cpatreaper --config YOUR-CONFIG check-release config/release-gates.example.json`. It must fail until the target, dates and evidence are genuinely completed. The packaged example must never be used as a production attestation.
+Run `patreaper --config YOUR-CONFIG check-release config/release-gates.example.json`. It must fail until the target, dates and evidence are genuinely completed. The packaged example must never be used as a production attestation.
 
 ## Additional release conditions when fine-grained governance is enabled
 

@@ -1,6 +1,6 @@
 # Akeyless-approved vault delivery and runtime custody
 
-The screenshot's no-alternative item explicitly names the **approved vault** for the classic PAT. The repo supports **secret file injection** (`/run/secrets/cpatreaper/...`) and does **not** directly authenticate to the enterprise Akeyless tenant. This is a deployment boundary—not completed vault integration.
+The screenshot's no-alternative item explicitly names the **approved vault** for the classic PAT. The repo supports **secret file injection** (`/run/secrets/patreaper/...`) and does **not** directly authenticate to the enterprise Akeyless tenant. This is a deployment boundary—not completed vault integration.
 
 ```mermaid
 sequenceDiagram
@@ -18,8 +18,8 @@ sequenceDiagram
 
 ## Required deployment contract
 
-- The managed execution platform authenticates to the **approved Akeyless instance** using its own named, non-personal identity and injects secrets as **read-only files** into the `CPATREAPER_SECRETS_DIR` mount. No PAT, App key, webhook HMAC, Splunk HEC token or DB password is checked into Git, placed in Compose environment values, or emitted in logs.
-- The current `deploy/compose.enterprise.yaml` references `/run/secrets/cpatreaper/database-url` and exposes only local loopback API. The application also expects App private key, webhook HMAC and outbound notification/Splunk tokens to come from approved file paths in configuration. **The runtime code does not verify Akeyless provenance**; infrastructure owners must supply that evidence.
+- The managed execution platform authenticates to the **approved Akeyless instance** using its own named, non-personal identity and injects secrets as **read-only files** into the `PATREAPER_SECRETS_DIR` mount. No PAT, App key, webhook HMAC, Splunk HEC token or DB password is checked into Git, placed in Compose environment values, or emitted in logs.
+- The current `deploy/compose.enterprise.yaml` references `/run/secrets/patreaper/database-url` and exposes only local loopback API. The application also expects App private key, webhook HMAC and outbound notification/Splunk tokens to come from approved file paths in configuration. **The runtime code does not verify Akeyless provenance**; infrastructure owners must supply that evidence.
 - Restrict mounts to the application UID, audit access, use TLS and approved CA certificates, and test boot failure with missing/empty secrets. Rotate/mount new values through an approved change plan and verify old credentials no longer work before closing the ticket.
 - For GHES site-admin classic PATs, create a dedicated service identity separate from routine operations, register a rotation obligation and protect the reaper credential from self-revocation until a signed replacement has been proven. Protection is a visible hold, not evidence of compliance.
 - Verify managed endpoints/runner security, network egress, image immutability, key custody and incident response. A local file path is not itself proof the vault is approved.

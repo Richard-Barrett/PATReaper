@@ -13,10 +13,10 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
-from cpatreaper.config import Settings
-from cpatreaper.domain import SafetyError, canonical, digest
+from patreaper.config import Settings
+from patreaper.domain import SafetyError, canonical, digest
 
-PREFIX = b"CPATReaper/approval/v1\x00"
+PREFIX = b"PATReaper/approval/v1\x00"
 SECRET_PATTERN = re.compile(r"(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]{8,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")
 
 
