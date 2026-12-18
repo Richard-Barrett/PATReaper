@@ -32,7 +32,7 @@ Run `python -m pre_commit run --all-files` and `python -m pre_commit run --all-f
 
 `ci.yml` handles pull requests, main pushes, manual dispatch and reusable release validation. It has separate quality, Python-version test, PostgreSQL, package, container and security jobs. The `required` aggregation job fails on failure or a skipped prerequisite; protect main with the actual emitted check name, usually `CI / required` in the UI. No enterprise credentials are needed for ordinary CI.
 
-Real PostgreSQL tests require `CPATREAPER_REQUIRE_POSTGRES_TESTS=1` and a dedicated database ending `_test`. They exercise Alembic upgrades, advisory lock exclusion, transaction rollback, concurrent audit writes, duplicate enqueue, policy storage, full enforcement using synthetic GitHub, and restart recovery. They skip only in local runs without PostgreSQL; CI fails rather than hiding a missing service.
+Real PostgreSQL tests require `PATREAPER_REQUIRE_POSTGRES_TESTS=1` and a dedicated database ending `_test`. They exercise Alembic upgrades, advisory lock exclusion, transaction rollback, concurrent audit writes, duplicate enqueue, policy storage, full enforcement using synthetic GitHub, and restart recovery. They skip only in local runs without PostgreSQL; CI fails rather than hiding a missing service.
 
 The package job builds a wheel and source distribution and tests the installed wheel in a fresh virtual environment. The container job executes the installed package as nonroot under a read-only filesystem and then exercises the complete PostgreSQL/Compose stack. Pytest reports and coverage are retained as GitHub.com workflow artifacts. Dependency vulnerabilities are blocking, not silently waived. Fix an advisory through a reviewed dependency update rather than adding broad ignores.
 
@@ -46,17 +46,17 @@ Protect main and release tags; require PRs, independent approvals, CODEOWNERS re
 
 Set Actions default permissions to read-only; restrict allowed actions and writable jobs. Protect `release` and `enterprise-test` environments with reviewers and branch restrictions. Do not allow a tag from an arbitrary branch to unlock production credentials. `release.yml` verifies a matching package version and ancestry on main and re-runs all CI before publication. Configure these settings before enabling workflows that publish artifacts; a named environment without reviewers is not an approval barrier.
 
-Use ephemeral, isolated runners for untrusted PR code. Never run fork PRs on a privileged internal runner with network/secrets access. The repository does not use `pull_request_target` and checkout does not persist credentials. Never reuse the CPATReaper App private key as a CI publishing credential.
+Use ephemeral, isolated runners for untrusted PR code. Never run fork PRs on a privileged internal runner with network/secrets access. The repository does not use `pull_request_target` and checkout does not persist credentials. Never reuse the PATReaper App private key as a CI publishing credential.
 
 ## Release process
 
-Update version/changelog through a reviewed PR. Merge only after required checks pass. Push the matching protected `v0.2.0`-style tag. The release workflow reruns CI, waits for the protected environment, builds distributions, emits checksums and provenance, publishes an image to GHCR with SBOM/provenance, then creates a **draft** release. Review before making the release final. It does not automatically deploy or enable token revocation.
+Update version/changelog through a reviewed PR. Merge only after required checks pass. Push the matching protected `v0.3.0`-style tag. The release workflow reruns CI, waits for the protected environment, builds distributions, emits checksums and provenance, publishes an image to GHCR with SBOM/provenance, then creates a **draft** release. Review before making the release final. It does not automatically deploy or enable token revocation.
 
 Attestations use GitHub OIDC, not a long-lived signing secret. Required GitHub permissions/plan features must be available. Confirm registry package visibility remains private; repository privacy is not a substitute for inspecting package settings. Deployment should pull the immutable published digest, not a mutable `latest` tag.
 
 ## Real enterprise smoke test
 
-`enterprise-smoke.yml` is manual only and uses the `enterprise-test` environment. Configure `CPATREAPER_TEST_CONFIGURATION` with non-secret lab JSON, and separate `CPATREAPER_TEST_PRIVATE_KEY` (Cloud) or `CPATREAPER_TEST_GHES_PAT` (GHES). It creates temporary credential files, forces mutations off, invokes inventory only, prints counts, and deletes temporary files. It does not import policies or call revoke APIs.
+`enterprise-smoke.yml` is manual only and uses the `enterprise-test` environment. Configure `PATREAPER_TEST_CONFIGURATION` with non-secret lab JSON, and separate `PATREAPER_TEST_PRIVATE_KEY` (Cloud) or `PATREAPER_TEST_GHES_PAT` (GHES). It creates temporary credential files, forces mutations off, invokes inventory only, prints counts, and deletes temporary files. It does not import policies or call revoke APIs.
 
 The workflow as shipped uses an ubuntu-latest hosted runner. For a private GHES host, use an isolated approved internal runner and appropriate CA trust; don't expose the enterprise simply to make the test reachable. For the organization's policy, prefer the approved Akeyless workload-identity delivery mechanism over copying long-lived credentials into Actions secrets. That organization-specific mechanism must be integrated before adopting the live workflow.
 
@@ -68,7 +68,7 @@ Application target and repository hosting are independent. The supplied CI uses 
 
 ## Validation distinction
 
-See `evidence/TEST-REPORT.md` for checks actually executed in the authoring environment. Workflow YAML, hook installation instructions and test definitions are delivered, but a GitHub-hosted run cannot exist until the repository is published and Actions enabled. Never substitute a local mock test report for the first hosted CI result.
+See `evidence/TEST-REPORT.md` for immutable historical checks, including pre-rename results. The public GitHub repository and Actions workflows already exist. For this rename, require a NEW hosted CI run on the proposed branch and do not treat archived test artifacts or offline checks as proof of current CI success.
 
 ## Documentation as a maintained test contract
 
@@ -76,7 +76,7 @@ The unit suite includes `tests/test_documentation.py`: each current Markdown gui
 
 ## Cyber Risk-808 test coverage and CI contracts
 
-The unit suite now includes UTC schedule buckets, heartbeat age, missed cycle detection, stuck jobs, signed go-live evidence, 90-day rotation review, and bounded GitHub native audit classification. The CI preflight and pre-commit checks must reject a mistakenly marked sample evidence PASS. The installed `cpatreaper-audit-bridge` entrypoint is exercised via package/wheel smoke.
+The unit suite now includes UTC schedule buckets, heartbeat age, missed cycle detection, stuck jobs, signed go-live evidence, 90-day rotation review, and bounded GitHub native audit classification. The CI preflight and pre-commit checks must reject a mistakenly marked sample evidence PASS. The installed `patreaper-audit-bridge` entrypoint is exercised via package/wheel smoke.
 
 **CI cannot establish** a real managed host, actual independent pager acknowledgment, Splunk delivery, approved Akeyless tenant, SAE change, GitHub classic-PAT creation coverage, or CAPA closure. Those require retained enterprise acceptance evidence under [Cyber Risk-808](CYBER-RISK-808.md).
 
@@ -85,7 +85,7 @@ The unit suite now includes UTC schedule buckets, heartbeat age, missed cycle de
 The test suite includes `test_operator_handoff.py` and `test_audit_sqs.py`
 with blocked evidence generation, SQS acknowledgement on verified HEC
 acceptance, retry on failure, strict bucket/prefix validation, and external
-metrics probing. `cpatreaper-operator` and `cpatreaper-audit-sqs` are available
+metrics probing. `patreaper-operator` and `patreaper-audit-sqs` are available
 from the installed wheel. The security job scans optional AWS dependencies from
 `requirements-aws.txt` and installs the optional `[aws]` extra. Hosted CI
 success is required; these tests are offline synthetic contracts, not a live

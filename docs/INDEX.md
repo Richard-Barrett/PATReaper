@@ -19,6 +19,8 @@ flowchart TD
 
 | Goal | Primary documentation |
 | --- | --- |
+| Docker testing without a PAT | [Inside-container / Docker-host commands](DOCKER-TESTING.md) |
+| 0.3.0 naming and upgrade | [Unified CLI, settings and signed-record migration](BRANDING-AND-UPGRADE.md) |
 | First offline evaluation | [README](../README.md), [Windows/PowerShell quickstart](QUICKSTART-POWERSHELL.md) |
 | How credentials are classified | [Token types](TOKEN-TYPES.md), [limitations](LIMITATIONS.md) |
 | Configuration keys and target binding | [Configuration](CONFIGURATION.md) |

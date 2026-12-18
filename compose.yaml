@@ -1,28 +1,28 @@
 # Disposable OFFLINE laboratory: no GitHub access; not a production deployment.
 x-app: &app
-  image: cpatreaper:local
+  image: patreaper:local
   build: .
-  user: "${CPATREAPER_UID:-10001}:${CPATREAPER_GID:-10001}"
+  user: "${PATREAPER_UID:-10001}:${PATREAPER_GID:-10001}"
   read_only: true
   tmpfs: [/tmp]
   security_opt: [no-new-privileges:true]
   cap_drop: [ALL]
   environment:
-    CPATREAPER_CONFIG: /app/.local/config.json
-    CPATREAPER_DATABASE_URL_FILE: /app/.local/database-url
+    PATREAPER_CONFIG: /app/.local/config.json
+    PATREAPER_DATABASE_URL_FILE: /app/.local/database-url
   volumes:
     - ./.local:/app/.local
 services:
   postgres:
     image: postgres:17-bookworm
     environment:
-      POSTGRES_USER: cpatreaper
-      POSTGRES_DB: cpatreaper
+      POSTGRES_USER: patreaper
+      POSTGRES_DB: patreaper
       POSTGRES_PASSWORD_FILE: /run/secrets/db-password
     secrets: [db-password]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: [CMD-SHELL, "pg_isready -U cpatreaper -d cpatreaper"]
+      test: [CMD-SHELL, "pg_isready -U patreaper -d patreaper"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -41,7 +41,7 @@ services:
         condition: service_completed_successfully
   api:
     <<: *app
-    entrypoint: [python, -m, uvicorn, 'cpatreaper.api:create_app', --factory, --host, 0.0.0.0, --port, '8080', --no-access-log]
+    entrypoint: [python, -m, uvicorn, 'patreaper.api:create_app', --factory, --host, 0.0.0.0, --port, '8080', --no-access-log]
     ports: ['127.0.0.1:8080:8080']
     depends_on:
       seed:

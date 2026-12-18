@@ -26,7 +26,7 @@ stateDiagram-v2
 ## Operator procedure for a persistent unresolved action
 
 - **Do not** delete action rows, clear the database, increase the revocation budget, or assume a failed request never reached GitHub.
-- Keep external alerting active (`cpatreaper_unresolved_actions`), preserve action and request IDs, timestamps, the target, the signed policy version, and independent GitHub audit evidence.
+- Keep external alerting active (`patreaper_unresolved_actions`), preserve action and request IDs, timestamps, the target, the signed policy version, and independent GitHub audit evidence.
 - Recheck provider inventory completeness, credential identity, authorization state, SSO/grant scope, and the GitHub API effect. A known 403 may be a permission fault, not evidence of safe retry.
 - Escalate to the incident commander and authorized Cyber/Platform reviewers for an explicit decision. If the credential must be contained urgently, use the approved independent containment/runbook path, not an automatic replay.
 - Any new mutation after an unresolved outcome requires a documented, independently approved reconciliation workflow. **This release intentionally does not provide a self-service action reset.**

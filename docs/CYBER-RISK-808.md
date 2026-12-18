@@ -30,14 +30,14 @@ flowchart TD
 
 The deployment, named owners, Cyber approval, GitHub vendor responses, managed S3/Splunk accounts, approved vault, change requests and CAPA live in enterprise systems not accessible to this repository. Documentation placeholders and passing unit tests are not evidence that these systems are configured.
 
-`config/cyber-risk-808.example.json` starts with every condition `BLOCKED`. Production mutations additionally require a current **Cyber- and Platform-signed** document whose target hash matches the deployment. Run `cpatreaper --config CONFIG check-go-live CYBER_DOCUMENT` for a syntax/evidence-completeness check; actual Cyber reviewers must verify the references. See [GO-LIVE-EVIDENCE](GO-LIVE-EVIDENCE.md), [12-hour operations](DEPLOYMENT-12H.md), [GitHub audit logging](GITHUB-AUDIT-SPLUNK.md), [rotation CAPA](CAPA-ROTATION-90D.md) and [scope decision](SCOPE-DECISION.md).
+`config/cyber-risk-808.example.json` starts with every condition `BLOCKED`. Production mutations additionally require a current **Cyber- and Platform-signed** document whose target hash matches the deployment. Run `patreaper --config CONFIG check-go-live CYBER_DOCUMENT` for a syntax/evidence-completeness check; actual Cyber reviewers must verify the references. See [GO-LIVE-EVIDENCE](GO-LIVE-EVIDENCE.md), [12-hour operations](DEPLOYMENT-12H.md), [GitHub audit logging](GITHUB-AUDIT-SPLUNK.md), [rotation CAPA](CAPA-ROTATION-90D.md) and [scope decision](SCOPE-DECISION.md).
 
 ## Operator-ready handoff
 
-The installed `cpatreaper-operator prepare` command creates PRIVATE templates covering
+The installed `patreaper-operator prepare` command creates PRIVATE templates covering
 all six screenshot conditions plus assessment-inventory scope. Nothing starts
 accepted: status CSV and signed-evidence JSON always begin BLOCKED. SPE can run
-`cpatreaper-operator check --config ... --database` to identify local blockers;
+`patreaper-operator check --config ... --database` to identify local blockers;
 Cyber can run the separate S3/SQS audit bridge to validate actual event delivery.
 Use [handoff recipes](HANDOFF-RECIPES.md), [external readiness](EXTERNAL-READINESS.md),
 and [S3/SQS operations](S3-SQS-OPERATIONS.md). These improvements reduce manual

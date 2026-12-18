@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator, model_validator
 
-from cpatreaper.domain import SafetyError, Strict, digest
+from patreaper.domain import SafetyError, Strict, digest
 
 
 def https(value: str) -> str:
@@ -72,7 +72,7 @@ class Settings(Strict):
     organizations: tuple[Organization, ...] = ()
     ghes_admin_token_file: str | None = None
     ghes_admin_token_id: int | None = Field(default=None, gt=0)
-    database_url_env: str = "CPATREAPER_DATABASE_URL"
+    database_url_env: str = "PATREAPER_DATABASE_URL"
     database_url_file: str | None = None
     dev_sqlite_url: str | None = None
     demo_fixture: str = ".local/credentials.json"
@@ -184,7 +184,7 @@ class Settings(Strict):
 
     def database_url(self) -> str:
         url = os.environ.get(self.database_url_env)
-        url_file = os.environ.get("CPATREAPER_DATABASE_URL_FILE") or self.database_url_file
+        url_file = os.environ.get("PATREAPER_DATABASE_URL_FILE") or self.database_url_file
         if not url and url_file:
             url = Path(url_file).read_text().strip()
         url = url or self.dev_sqlite_url
@@ -201,4 +201,4 @@ class Settings(Strict):
 
     @classmethod
     def load(cls, path: str | None = None) -> Settings:
-        return cls.model_validate_json(Path(path or os.environ.get("CPATREAPER_CONFIG", "config.json")).read_text())
+        return cls.model_validate_json(Path(path or os.environ.get("PATREAPER_CONFIG", "config.json")).read_text())

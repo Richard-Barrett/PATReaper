@@ -5,7 +5,7 @@ The PATReaper application is tested in Linux. On Windows, use **WSL2** for Pytho
 ```mermaid
 flowchart LR
     Install[Install Git and GitHub CLI] --> Clone[Clone repository]
-    Clone --> Branch[Create docs feature branch]
+    Clone --> Branch[Create a new feature branch]
     Branch --> Apply[Apply reviewed patch]
     Apply --> Test[Run offline tests in WSL2]
     Test --> Commit[Commit and push]
@@ -32,7 +32,7 @@ git clone https://github.com/Richard-Barrett/PATReaper.git
 Set-Location PATReaper
 git switch main
 git pull --ff-only origin main
-git switch -c docs/mermaid-token-types
+git switch -c feature/patreaper-standardize-name
 ```
 
 Do not commit directly to `main`, overwrite `.git`, or use `--force`.
@@ -42,7 +42,7 @@ Do not commit directly to `main`, overwrite `.git`, or use `--force`.
 Save the `.patch` to your Downloads folder (substitute its exact filename):
 
 ```powershell
-$patch = Join-Path $HOME 'Downloads\PATReaper-docs-token-types.patch'
+$patch = Join-Path $HOME 'Downloads\PATReaper-Rename-To-patreaper-2026-12-18.patch'
 git apply --check $patch
 git apply $patch
 git diff --check
@@ -61,17 +61,17 @@ python -m venv .venv
 python -m pip install -c constraints.txt -e '.[dev,postgres]'
 python scripts/check_repo.py
 python scripts/ci_preflight.py
-python -m pytest -m 'not integration and not live' --cov=cpatreaper --cov-fail-under=85
+python -m pytest -m 'not integration and not live' --cov=patreaper --cov-fail-under=85
 ```
 
 Back in PowerShell:
 
 ```powershell
-git add -- README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md docs config src tests
+git add -A
 git diff --cached --check
-git commit -m 'docs: expand Mermaid guides and opt-in fine-grained PAT governance'
-git push -u origin docs/mermaid-token-types
-gh pr create --repo Richard-Barrett/PATReaper --base main --head docs/mermaid-token-types --fill
+git commit -m 'refactor: standardize all runtime and CLI names to patreaper'
+git push -u origin feature/patreaper-standardize-name
+gh pr create --repo Richard-Barrett/PATReaper --base main --head feature/patreaper-standardize-name --fill
 gh pr checks --watch
 ```
 

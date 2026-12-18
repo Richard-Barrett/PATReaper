@@ -17,7 +17,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from cpatreaper.domain import SafetyError, Strict, digest
+from patreaper.domain import SafetyError, Strict, digest
 
 MAX_COMPRESSED_BYTES = 16 * 1024 * 1024
 MAX_UNCOMPRESSED_BYTES = 48 * 1024 * 1024

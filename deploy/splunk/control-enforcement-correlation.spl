@@ -1,4 +1,4 @@
-index=<CYBER_APPROVED_INDEX> sourcetype="_json" source="cpatreaper"
+index=<CYBER_APPROVED_INDEX> sourcetype="_json" source="patreaper"
 | spath path=event.type output=control_event
 | spath path=event.payload.run_id output=run_id
 | spath path=event.environment output=environment

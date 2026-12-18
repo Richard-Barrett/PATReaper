@@ -1,5 +1,5 @@
 {
-  "kind": "cpatreaper-release",
+  "kind": "patreaper-release",
   "target": "0000000000000000000000000000000000000000000000000000000000000000",
   "requested_by": "REPLACE-REQUESTER",
   "starts_at": null,
@@ -120,7 +120,7 @@
       "owner": null,
       "reviewer": null,
       "evidence": null,
-      "requirement": "CPATReaper evidence retained externally",
+      "requirement": "PATReaper evidence retained externally",
       "accountable_role": "Cyber logging owner",
       "expected_evidence": "Indexed events, trusted chain anchors/WORM protection, retention and tamper tests"
     },

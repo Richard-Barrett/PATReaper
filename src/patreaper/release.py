@@ -5,17 +5,17 @@ import json
 from pathlib import Path
 from typing import Any
 
-from cpatreaper.config import Settings
-from cpatreaper.domain import SafetyError, instant, now
-from cpatreaper.go_live import check_go_live
-from cpatreaper.security import verify
+from patreaper.config import Settings
+from patreaper.domain import SafetyError, instant, now
+from patreaper.go_live import check_go_live
+from patreaper.security import verify
 
 REQUIRED_GATES = tuple(f"G{index:02}" for index in range(1, 31))
 
 
 def check_release(document: dict[str, Any], settings: Settings) -> list[str]:
     problems = []
-    if document.get("kind") != "cpatreaper-release" or document.get("target") != settings.target():
+    if document.get("kind") != "patreaper-release" or document.get("target") != settings.target():
         problems.append("release_target_or_schema_mismatch")
     try:
         if not instant(document["starts_at"]) <= now() < instant(document["ends_at"]):

@@ -1,6 +1,6 @@
 # Configuration contract and environment isolation
 
-The authoritative schema is `src/cpatreaper/config.py` (`Settings`). Configuration is a JSON file loaded with `--config PATH` or `CPATREAPER_CONFIG`. Pydantic rejects unknown fields. Secret **paths** are allowed in config; secret **values** must be supplied by an approved secret manager such as Akeyless. No example file is a completed production configuration.
+The authoritative schema is `src/patreaper/config.py` (`Settings`). Configuration is a JSON file loaded with `--config PATH` or `PATREAPER_CONFIG`. Pydantic rejects unknown fields. Secret **paths** are allowed in config; secret **values** must be supplied by an approved secret manager such as Akeyless. No example file is a completed production configuration.
 
 ```mermaid
 flowchart LR
@@ -40,7 +40,7 @@ Other limits govern retry, pagination, timeouts, notification delivery, OIDC and
 
 ## Safe rollout from classic-only to an opt-in Cloud target
 
-1. Record current target fingerprint (`cpatreaper --config config.json target`), approved policy version and database backup location.
+1. Record current target fingerprint (`patreaper --config config.json target`), approved policy version and database backup location.
 2. Create a **separate target database** or explicitly approved migration plan. The target fingerprint changes when fine-grained scope is enabled; the existing database must not be silently repurposed.
 3. Clone `config/cloud.fine-grained.example.json`, set only approved organization installations and secret paths, and keep `mutations_enabled: false`.
 4. Have GitHub administrators grant the additional Organization `Personal access tokens` permissions to the App and approve installation changes.

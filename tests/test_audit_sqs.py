@@ -9,9 +9,9 @@ from urllib.parse import quote_plus
 import httpx
 import pytest
 
-from cpatreaper.audit_sqs import consume_once, object_notices, send_hec
-from cpatreaper.audit_stream import AuditSignal
-from cpatreaper.domain import SafetyError
+from patreaper.audit_sqs import consume_once, object_notices, send_hec
+from patreaper.audit_stream import AuditSignal
+from patreaper.domain import SafetyError
 
 
 BUCKET = "approved-audit-bucket"
@@ -176,7 +176,7 @@ def test_s3_prefix_must_not_be_empty_or_broad():
 def test_audit_sqs_cli_dry_run_is_bounded_and_uses_no_real_credentials(monkeypatch, capsys):
     import sys
     from types import SimpleNamespace
-    from cpatreaper.audit_sqs import main
+    from patreaper.audit_sqs import main
     sqs, s3 = FakeSQS(notice()), FakeS3(sample())
     def create(name):
         assert name in {"s3", "sqs"}
@@ -191,14 +191,14 @@ def test_audit_sqs_cli_dry_run_is_bounded_and_uses_no_real_credentials(monkeypat
 
 
 def test_audit_sqs_cli_rejects_forever_dry_run(capsys):
-    from cpatreaper.audit_sqs import main
+    from patreaper.audit_sqs import main
     result = main(["--queue-url", QUEUE, "--bucket", BUCKET, "--prefix", PREFIX, "--forever"])
     assert result == 1
     assert "continuous_dry_run_not_supported" in capsys.readouterr().out
 
 
 def test_sqs_cli_rejects_non_aws_or_embedded_credentials(capsys):
-    from cpatreaper.audit_sqs import main
+    from patreaper.audit_sqs import main
     for bad_url in ("http://sqs.us-east-1.amazonaws.com/a/b",
                     "https://evil.example.invalid/a/b",
                     "https://user:password@sqs.us-east-1.amazonaws.com/a/b"):

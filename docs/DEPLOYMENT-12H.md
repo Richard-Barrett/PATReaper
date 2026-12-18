@@ -28,9 +28,9 @@ sequenceDiagram
 ## Managed deployment sequence
 
 1. Obtain an authorized approved managed host/container cluster, reachable approved PostgreSQL, corporate ingress for authenticated API, network access to GitHub and controlled Akeyless-injected secret paths. Do not use a developer laptop or GitHub-hosted runner as the permanent job host.
-2. Review `deploy/compose.enterprise.yaml` (rootless/nonroot, read-only filesystem, externally injected volumes and immutable image). Set `CPATREAPER_IMAGE` to an approved immutable digest, `CPATREAPER_CONFIG_DIR`, and `CPATREAPER_SECRETS_DIR` to a vault-managed location. The **host** must schedule, restart and monitor the worker. A container restart policy by itself is not monitoring.
+2. Review `deploy/compose.enterprise.yaml` (rootless/nonroot, read-only filesystem, externally injected volumes and immutable image). Set `PATREAPER_IMAGE` to an approved immutable digest, `PATREAPER_CONFIG_DIR`, and `PATREAPER_SECRETS_DIR` to a vault-managed location. The **host** must schedule, restart and monitor the worker. A container restart policy by itself is not monitoring.
 3. Begin from `config/cloud.production.example.json`: populate exact enterprise/org/installation IDs, corporate OIDC, distinct **confirmed** primary/secondary owners, approved on-call runbook URL and destinations. `token_types` stays `["classic"]`; leave `mutations_enabled: false` until every gate is verified.
-4. Apply migrations (`cpatreaper migrate`) using controlled change processes. Import independently signed target-bound policy. Run `cpatreaper doctor`, then a dry-run `cpatreaper scan`, reconcile inventory with another authoritative source and prove token-specific exception isolation.
+4. Apply migrations (`patreaper migrate`) using controlled change processes. Import independently signed target-bound policy. Run `patreaper doctor`, then a dry-run `patreaper scan`, reconcile inventory with another authoritative source and prove token-specific exception isolation.
 5. Configure external Prometheus scraping of the internal `/metrics` endpoint (not publicly exposed). Import `deploy/prometheus-alerts.yaml` into an externally hosted Alertmanager. Assign the actual primary and backup pager receivers, test notification receipt and record acknowledgement times. The metrics endpoint cannot replace an independent monitor.
 6. Check `worker_heartbeat_age_seconds` (30-second heartbeat by default), `scheduled_scan_overdue` (15-minute grace after 00/12 UTC), `enforcement_overdue` (completion older than the interval + maximum execution + grace), `job_stuck`, pending notifications and unverified rotation deadlines.
 7. Confirm all 30 existing signed release controls **and** all seven Cyber Risk-808 conditions, including the scope decision. Submit and obtain SAE/change approval. **Only then** consider changing `mutations_enabled` to true in a reviewed deployment. The production config validator rejects other than a 12-hour interval when mutations are enabled.
@@ -40,12 +40,12 @@ sequenceDiagram
 
 | Metric | Intended interpretation | Failure response |
 | --- | --- | --- |
-| `cpatreaper_worker_healthy` | Heartbeat within configured timeout | Critical page after monitoring `for:` delay, independent of 12-hour scan |
-| `cpatreaper_scheduled_scan_overdue` | Current UTC bucket not enqueued by the end of grace window | Critical missed-scan page |
-| `cpatreaper_enforcement_overdue` | No verified enforcement in the bounded interval | Critical investigation, not silent continuation |
-| `cpatreaper_job_stuck` | A job has run longer than configured maximum | Investigate stalled process and uncertain remote actions |
-| `cpatreaper_rotation_overdue_count` | Credentials missing verified rotation evidence beyond deadline | Alert IAM/Cyber and invoke CAPA |
-| `cpatreaper_dead_notifications` | Durable outgoing audit/notice delivery exhausted retries | Page delivery and Cyber logging owners |
+| `patreaper_worker_healthy` | Heartbeat within configured timeout | Critical page after monitoring `for:` delay, independent of 12-hour scan |
+| `patreaper_scheduled_scan_overdue` | Current UTC bucket not enqueued by the end of grace window | Critical missed-scan page |
+| `patreaper_enforcement_overdue` | No verified enforcement in the bounded interval | Critical investigation, not silent continuation |
+| `patreaper_job_stuck` | A job has run longer than configured maximum | Investigate stalled process and uncertain remote actions |
+| `patreaper_rotation_overdue_count` | Credentials missing verified rotation evidence beyond deadline | Alert IAM/Cyber and invoke CAPA |
+| `patreaper_dead_notifications` | Durable outgoing audit/notice delivery exhausted retries | Page delivery and Cyber logging owners |
 
 **Failure safety:** if GitHub inventory is incomplete, database unavailable, policy invalid or outcome uncertain, the application stops further destructive mutations. This DOES NOT block the already-issued PAT's GitHub access. Cyber must approve the incident containment process and residual exposure. A lost heartbeat is not equivalent to a completed scan and `/healthz` is process liveness only.
 
@@ -58,8 +58,8 @@ sequenceDiagram
 
 ## Read-only operator checks and independent probes
 
-Before any destructive operation, use `cpatreaper-operator prepare` to hand SPE
-the private seven-condition approval kit and `cpatreaper-operator check --config
+Before any destructive operation, use `patreaper-operator prepare` to hand SPE
+the private seven-condition approval kit and `patreaper-operator check --config
 PATH --database` to identify missing local controls. The `probe` subcommand
 checks an approved, restricted HTTPS metrics endpoint. External Prometheus
 scrape/Alertmanager templates are in `deploy/` and require independently

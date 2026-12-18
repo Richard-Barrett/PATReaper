@@ -15,12 +15,12 @@ import httpx
 
 
 def execute(*args: str) -> dict:
-    result = subprocess.run([sys.executable, "-m", "cpatreaper.cli", *args], check=True, capture_output=True, text=True)
+    result = subprocess.run([sys.executable, "-m", "patreaper.cli", *args], check=True, capture_output=True, text=True)
     return json.loads(result.stdout) if result.stdout.strip() else {}
 
 
 def main() -> None:
-    with tempfile.TemporaryDirectory(prefix="cpatreaper-smoke-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="patreaper-smoke-") as temporary:
         lab = Path(temporary) / "lab"
         execute("demo-init", "--directory", str(lab))
         config = lab / "config.json"
@@ -30,8 +30,8 @@ def main() -> None:
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
-        environment = {**os.environ, "CPATREAPER_CONFIG": str(config)}
-        process = subprocess.Popen([sys.executable, "-m", "uvicorn", "cpatreaper.api:create_app", "--factory",
+        environment = {**os.environ, "PATREAPER_CONFIG": str(config)}
+        process = subprocess.Popen([sys.executable, "-m", "uvicorn", "patreaper.api:create_app", "--factory",
             "--host", "127.0.0.1", "--port", str(port), "--no-access-log"], env=environment,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:

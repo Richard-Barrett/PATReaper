@@ -18,7 +18,7 @@ jobs:
       - run: python -m pip install -c constraints.txt .
       - name: Read-only probe with explicit protected-environment secrets
         env:
-          TEST_CONFIGURATION: ${{ secrets.CPATREAPER_TEST_CONFIGURATION }}
-          TEST_PRIVATE_KEY: ${{ secrets.CPATREAPER_TEST_PRIVATE_KEY }}
-          TEST_GHES_PAT: ${{ secrets.CPATREAPER_TEST_GHES_PAT }}
+          TEST_CONFIGURATION: ${{ secrets.PATREAPER_TEST_CONFIGURATION }}
+          TEST_PRIVATE_KEY: ${{ secrets.PATREAPER_TEST_PRIVATE_KEY }}
+          TEST_GHES_PAT: ${{ secrets.PATREAPER_TEST_GHES_PAT }}
         run: python scripts/enterprise_smoke.py

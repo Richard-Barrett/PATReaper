@@ -1,4 +1,7 @@
-# Database and prototype compatibility
+# Database, naming and prototype compatibility
+
+**Current rename:** [PATReaper 0.3.0 naming and controlled upgrade](BRANDING-AND-UPGRADE.md).
+Use the current `patreaper` commands and refresh all signed records and deployment integrations before go-live.
 
 ## Target-safe upgrade
 
@@ -14,7 +17,7 @@ flowchart LR
 ```
 
 
-Version 0.2.0 originally started at Alembic revision `0001`. This unreleased opt-in token-type update adds **revision `0002`**, which adds `findings.token_type` and backfills historical findings as `classic` for backward compatibility. Run migrations before launching the updated API/worker and verify `alembic_version = 0002` in a sandbox. A dedicated target-bound database remains mandatory. Do not point it at an earlier prototype database and assume automatic compatibility. The prior prototype schema/policies have not been migrated or validated by this delivery.
+Version 0.2.0 originally started at Alembic revision `0001`. The current migration chain is `0001` -> `0002` (credential finding types) -> `0003` (rotation obligations). Run `patreaper migrate` using an approved migration job and verify that the installation reaches Alembic `head` in a sandbox. Do not assume an older prototype database can be updated automatically; review existing schema, approved backups and restore evidence first.
 
 For a prior experiment, preserve read-only evidence and backups, create a new database, run migrations, independently revalidate scope/identities and import a newly signed current policy. Reconcile actual GitHub state before enforcement. Do not copy old baseline approvals or uncertain action state into the new schema.
 

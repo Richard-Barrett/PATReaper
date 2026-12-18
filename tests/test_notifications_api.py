@@ -6,12 +6,12 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
-from cpatreaper import schema as s
-from cpatreaper.api import create_app
-from cpatreaper.config import Destination
-from cpatreaper.domain import SafetyError, canonical, now
-from cpatreaper.engine import scan
-from cpatreaper.notifications import deliver
+from patreaper import schema as s
+from patreaper.api import create_app
+from patreaper.config import Destination
+from patreaper.domain import SafetyError, canonical, now
+from patreaper.engine import scan
+from patreaper.notifications import deliver
 
 def configure_delivery(lab, kind='signed_webhook', attempts=3):
     path = lab.path / 'delivery-key'
@@ -28,10 +28,10 @@ def test_signed_delivery_and_deduplication_id(lab):
 
     def handler(request):
         seen.append(request)
-        timestamp = request.headers['x-cpatreaper-timestamp']
+        timestamp = request.headers['x-patreaper-timestamp']
         expected = hmac.new(key, timestamp.encode() + b'.' + request.content, hashlib.sha256).hexdigest()
-        assert request.headers['x-cpatreaper-signature'] == 'sha256=' + expected
-        assert request.headers['x-cpatreaper-event-id'] == identifier
+        assert request.headers['x-patreaper-signature'] == 'sha256=' + expected
+        assert request.headers['x-patreaper-event-id'] == identifier
         return httpx.Response(202)
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         assert deliver(lab.settings, lab.store, client) == {'delivered': 1, 'failed': 0}
@@ -43,7 +43,7 @@ def test_retry_and_dead_letter_do_not_lose_event(lab):
     seen = []
 
     def handler(request):
-        seen.append(request.headers['x-cpatreaper-event-id'])
+        seen.append(request.headers['x-patreaper-event-id'])
         return httpx.Response(503, text='sensitive-response-must-not-be-logged')
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         assert deliver(lab.settings, lab.store, client)['failed'] == 1
@@ -65,7 +65,7 @@ def test_splunk_requires_success_code_and_no_redirect(lab, response, success):
 
     def handler(request):
         assert request.headers['authorization'].startswith('Splunk ')
-        assert json.loads(request.content)['source'] == 'cpatreaper'
+        assert json.loads(request.content)['source'] == 'patreaper'
         return httpx.Response(response, json={'code': 6})
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         assert deliver(lab.settings, lab.store, client)['delivered'] == int(success)
@@ -173,13 +173,13 @@ def test_security_finding_is_signed_time_bounded_and_deduplicated(lab, api):
     body = canonical({'id': 'finding-1', 'source': 'wiz-relay', 'owner_id': 100, 'token_id': 1001, 'target': lab.settings.target(), 'classification': 'confirmed_compromise'})
     timestamp = str(int(now().timestamp()))
     signature = 'sha256=' + hmac.new((lab.path / 'finding-secret').read_bytes(), timestamp.encode() + b'.' + body, hashlib.sha256).hexdigest()
-    headers = {'X-CPATReaper-Timestamp': timestamp, 'X-CPATReaper-Signature': signature}
+    headers = {'X-PATReaper-Timestamp': timestamp, 'X-PATReaper-Signature': signature}
     assert client.post('/hooks/security-findings', content=body, headers=headers).json()['status'] == 'accepted'
     assert client.post('/hooks/security-findings', content=body, headers=headers).json()['status'] == 'duplicate'
     with lab.store.engine.connect() as tx:
         assert len(tx.execute(select(s.findings)).all()) == 1
     assert lab.store.recent('jobs')[0]['kind'] == 'scan'
-    headers['X-CPATReaper-Timestamp'] = '1'
+    headers['X-PATReaper-Timestamp'] = '1'
     assert client.post('/hooks/security-findings', content=body, headers=headers).status_code == 400
 
 def test_body_limit(lab, api):
@@ -236,9 +236,9 @@ def test_rotation_api_requires_independent_cyber_review(lab, api):
 def test_metrics_separately_track_worker_and_schedule(lab, api):
     client, _ = api
     first = client.get('/metrics').text
-    assert 'cpatreaper_worker_healthy 0' in first
-    assert 'cpatreaper_enforcement_overdue 1' in first
+    assert 'patreaper_worker_healthy 0' in first
+    assert 'patreaper_enforcement_overdue 1' in first
     lab.store.heartbeat_worker()
     second = client.get('/metrics').text
-    assert 'cpatreaper_worker_healthy 1' in second
-    assert 'cpatreaper_scan_interval_seconds ' in second
+    assert 'patreaper_worker_healthy 1' in second
+    assert 'patreaper_scan_interval_seconds ' in second

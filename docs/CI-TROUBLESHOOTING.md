@@ -52,7 +52,7 @@ Do not disable required jobs, lower the 85% coverage threshold, bypass vulnerabi
 python scripts/ci_preflight.py
 python scripts/check_repo.py
 python -m pre_commit run --all-files
-python -m pytest -m 'not integration and not live' --cov=cpatreaper --cov-fail-under=85
+python -m pytest -m 'not integration and not live' --cov=patreaper --cov-fail-under=85
 ```
 
 After uploading the changed repository, rerun the hosted CI matrix and verify **CI / required**. The preflight does not replace actionlint, PostgreSQL, Docker or GitHub-hosted verification.

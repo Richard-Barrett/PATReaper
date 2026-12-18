@@ -16,7 +16,7 @@ flowchart LR
 
 | Screenshot condition | Delivered operator acceleration | Still requires real enterprise evidence | Who signs |
 | --- | --- | --- | --- |
-| 12-hour cleanup + alert if stops | Worker heartbeat, scheduler and overdue alarms; `cpatreaper-operator check`, restricted `probe`, sanitized `evidence` | Approved host + secrets, two 12-hour cycles, kill-worker and secondary pager receipts | SPE + Cyber |
+| 12-hour cleanup + alert if stops | Worker heartbeat, scheduler and overdue alarms; `patreaper-operator check`, restricted `probe`, sanitized `evidence` | Approved host + secrets, two 12-hour cycles, kill-worker and secondary pager receipts | SPE + Cyber |
 | Splunk alert for every classic PAT creation | Bounded audit parser, optional S3/SQS bridge, Splunk HEC/saved-search templates, synthetic `drill` | Actual GitHub classic creation event completeness, S3/Splunk source and alert receipts on approved/unapproved tests | Cyber logging |
 | Primary and secondary SPE owners | Identity fields and private acknowledgement forms, synthetic signed relay test | Signed primary/backup acknowledgements, rota and independent escalation drill | SPE |
 | No-alternative statement + compensating controls | Endpoint matrix, signed gates, file-only secret delivery, preflight checks | GitHub/IdP written answer, scoped entitlement/effect tests, approved Akeyless record and Cyber review | IAM + GitHub + Cyber |
@@ -26,7 +26,7 @@ flowchart LR
 
 ## How to hand off
 
-1. In a **private** directory, run `cpatreaper-operator prepare --config CONFIG --output NEW_FOLDER`. Every record remains `BLOCKED`.
+1. In a **private** directory, run `patreaper-operator prepare --config CONFIG --output NEW_FOLDER`. Every record remains `BLOCKED`.
 2. Review each form with the named service owner. Attach only references to *actual* evidence in the approved records system.
 3. Run the non-mutating `check`, `probe`, and `evidence` commands; submit their output for independent review. Use `drill --send` only under an approved ticket.
 4. Configure the optional Cyber S3/SQS/Splunk path in its isolated execution environment; prove event observability with disposable classic PATs.

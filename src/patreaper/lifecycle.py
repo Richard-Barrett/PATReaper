@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
 
-from cpatreaper.domain import Strict, instant
+from patreaper.domain import Strict, instant
 
 
 class RotationObligation(Strict):

@@ -8,8 +8,8 @@ from pathlib import Path
 
 import yaml
 
-from cpatreaper.config import Settings
-from cpatreaper.go_live import CONDITIONS
+from patreaper.config import Settings
+from patreaper.go_live import CONDITIONS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,10 +29,10 @@ def validate() -> list[str]:
         failures.append("production_sample_must_be_classic_only_and_dry_run_on_twelve_hours")
     alerts = yaml.safe_load((ROOT / "deploy/prometheus-alerts.yaml").read_text())
     names = {rule["alert"] for group in alerts["groups"] for rule in group["rules"]}
-    required_alerts = {"CPATReaperMonitoringAbsent", "CPATReaperWorkerMissingOrStale",
-                       "CPATReaperScheduledScanMissed", "CPATReaperEnforcementOverdue",
-                       "CPATReaperJobStuck", "CPATReaperNotificationDeadLetter",
-                       "CPATReaperUncertainRevocation", "CPATReaperRotationOverdue"}
+    required_alerts = {"PATReaperMonitoringAbsent", "PATReaperWorkerMissingOrStale",
+                       "PATReaperScheduledScanMissed", "PATReaperEnforcementOverdue",
+                       "PATReaperJobStuck", "PATReaperNotificationDeadLetter",
+                       "PATReaperUncertainRevocation", "PATReaperRotationOverdue"}
     if not required_alerts <= names:
         failures.append("independent_monitoring_alert_contract_removed")
     search = (ROOT / "deploy/splunk/classic-pat-creation.spl").read_text()

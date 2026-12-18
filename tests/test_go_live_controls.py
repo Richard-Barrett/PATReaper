@@ -9,25 +9,25 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy import update
 
-from cpatreaper import schema as s
-from cpatreaper.audit_stream import classify, parse_audit_file, summarize
-from cpatreaper.config import OperationsOwners, Settings
-from cpatreaper.domain import SafetyError, now
-from cpatreaper.go_live import CONDITIONS, check_go_live
-from cpatreaper.lifecycle import RotationObligation, reminder_stage
-from cpatreaper.worker import schedule_bucket, tick
+from patreaper import schema as s
+from patreaper.audit_stream import classify, parse_audit_file, summarize
+from patreaper.config import OperationsOwners, Settings
+from patreaper.domain import SafetyError, now
+from patreaper.go_live import CONDITIONS, check_go_live
+from patreaper.lifecycle import RotationObligation, reminder_stage
+from patreaper.worker import schedule_bucket, tick
 
 
 def test_production_cadence_requires_exact_twelve_hours(cloud_settings):
     basic = cloud_settings.model_dump(mode="json")
     basic.update(deployment="production", mutations_enabled=True,
         dev_sqlite_url=None, dev_api_key_file=None,
-        oidc_issuer="https://id.example.invalid", oidc_audience="cpatreaper",
+        oidc_issuer="https://id.example.invalid", oidc_audience="patreaper",
         oidc_jwks_url="https://id.example.invalid/keys",
-        release_evidence_file="/etc/cpatreaper/release.json",
-        release_signatures_file="/etc/cpatreaper/release.sig.json",
-        cyber_risk_808_evidence_file="/etc/cpatreaper/cyber-risk.json",
-        cyber_risk_808_signatures_file="/etc/cpatreaper/cyber-risk.sig.json",
+        release_evidence_file="/etc/patreaper/release.json",
+        release_signatures_file="/etc/patreaper/release.sig.json",
+        cyber_risk_808_evidence_file="/etc/patreaper/cyber-risk.json",
+        cyber_risk_808_signatures_file="/etc/patreaper/cyber-risk.sig.json",
         operations_owners={"primary_subject": "spe-primary-id", "secondary_subject": "spe-secondary-id",
                            "runbook_url": "https://runbooks.example.invalid/reaper"})
     with pytest.raises(ValidationError, match="twelve_hour"):
@@ -153,7 +153,7 @@ def test_rotation_model_rejects_over_90_days_and_token_values():
 
 
 def test_golive_requires_independently_reviewed_evidence(lab):
-    doc = {"kind": "cpatreaper-cyber-risk-808", "target": lab.settings.target(),
+    doc = {"kind": "patreaper-cyber-risk-808", "target": lab.settings.target(),
            "requested_by": "requester", "reviewed_at": now().isoformat(),
            "conditions": {key: {"status": "BLOCKED", "owner": None,
                                    "reviewer": None, "evidence_refs": []} for key in CONDITIONS}}
@@ -207,7 +207,7 @@ def test_github_audit_gzip_stream_is_bounded_and_sanitized(tmp_path):
 def test_owner_acknowledgement_is_not_inferred():
     with pytest.raises(ValidationError):
         OperationsOwners(primary_subject="TBD", secondary_subject="TBD",
-                         runbook_url="https://runbooks.example.invalid/cpatreaper")
+                         runbook_url="https://runbooks.example.invalid/patreaper")
 
 
 def test_cyber_control_contracts_persist():

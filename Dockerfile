@@ -11,12 +11,12 @@ FROM ${PYTHON_IMAGE}
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
 COPY --from=build /wheels /wheels
-RUN python -m pip install --no-cache-dir --no-index --find-links=/wheels 'cpatreaper[postgres]' \
+RUN python -m pip install --no-cache-dir --no-index --find-links=/wheels 'patreaper[postgres]' \
     && rm -rf /wheels \
-    && groupadd --gid 10001 cpatreaper \
-    && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin cpatreaper
-COPY scripts/smoke.py /opt/cpatreaper-smoke.py
+    && groupadd --gid 10001 patreaper \
+    && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin patreaper
+COPY scripts/smoke.py /opt/patreaper-smoke.py
 USER 10001:10001
 EXPOSE 8080
-ENTRYPOINT ["cpatreaper"]
+ENTRYPOINT ["patreaper"]
 CMD ["--help"]

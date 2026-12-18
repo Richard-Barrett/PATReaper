@@ -34,7 +34,7 @@ PYTHONPATH=src python scripts/forward_github_audit.py /secure/objects/audit.json
 # Only after Cyber approves delivery. HEC token comes from approved vault mount.
 PYTHONPATH=src python scripts/forward_github_audit.py /secure/objects/audit.json.log.gz \
   --send --hec-url https://splunk.example.invalid/services/collector/event \
-  --hec-secret-file /run/secrets/cpatreaper/splunk-hec \
+  --hec-secret-file /run/secrets/patreaper/splunk-hec \
   --ca-bundle /etc/ssl/certs/corporate-ca-bundle.pem
 ```
 
@@ -44,14 +44,14 @@ The bridge reads bounded JSON/JSONL/GZIP, rejects corrupt files, deduplicates so
 
 - [Classic-token creation search](../deploy/splunk/classic-pat-creation.spl): alerts for both confirmed and possible classic events. Replace the approved index placeholder, validate JSON extraction against actual HEC records, set a reasonable alert window, dedup key and receiver.
 - [Stream health search](../deploy/splunk/audit-stream-health.spl): batch heartbeat receipts and ingest gaps. Combine with S3 arrival observations; a quiet GitHub environment may legitimately produce no file for a while.
-- [Control action correlation](../deploy/splunk/control-enforcement-correlation.spl): distinguishes observed creation/authorization from actual CPATReaper remediation outcomes.
+- [Control action correlation](../deploy/splunk/control-enforcement-correlation.spl): distinguishes observed creation/authorization from actual PATReaper remediation outcomes.
 
 **Acceptance probe:** Create approved and unapproved disposable classic tokens on the exact source enterprise, capture native audit events at S3, verify conditional classification, index in Splunk, show both alerts (including owner and timestamp), compare against actual inventory and action outcome, verify Cyber receipt/acknowledgement. Test duplicate delivery, stream interruption, malformed gzip, HEC failures and replay. Preserve sample event schema with identifiers redacted, never the PAT string.
 
 ## SQS redrive and optional Cyber bridge
 
 In addition to the existing bounded local-file audit-bridge, a separate installed
-`cpatreaper-audit-sqs` CLI consumes approved S3 ObjectCreated notifications via
+`patreaper-audit-sqs` CLI consumes approved S3 ObjectCreated notifications via
 SQS. It verifies bucket and key prefix, enforces object/record limits, uses an
 AWS workload identity, and only acknowledges SQS **after** Splunk HEC accepts all
 sanitized events in the notification. Cyber must configure a real DLQ, stream

@@ -9,12 +9,12 @@ from typing import Any
 import httpx
 from sqlalchemy import select, update
 
-from cpatreaper import schema as s
-from cpatreaper.config import Settings
-from cpatreaper.domain import SafetyError, canonical, now
-from cpatreaper.github import tls_client
-from cpatreaper.security import secret_file
-from cpatreaper.store import Store
+from patreaper import schema as s
+from patreaper.config import Settings
+from patreaper.domain import SafetyError, canonical, now
+from patreaper.github import tls_client
+from patreaper.security import secret_file
+from patreaper.store import Store
 
 
 def deliver(settings: Settings, store: Store, client: httpx.Client | None = None, limit: int = 100) -> dict[str, int]:
@@ -36,17 +36,17 @@ def deliver(settings: Settings, store: Store, client: httpx.Client | None = None
                         error = "destination_removed_requires_review"
                     else:
                         key = secret_file(destination.secret_file)
-                        headers = {"Content-Type": "application/json", "X-CPATReaper-Event-ID": row["event_id"]}
+                        headers = {"Content-Type": "application/json", "X-PATReaper-Event-ID": row["event_id"]}
                         if destination.kind == "signed_webhook":
                             if len(key) < 32:
                                 raise SafetyError("notification_hmac_key_too_short")
                             timestamp = str(int(now().timestamp()))
                             body = canonical(row["payload"])
-                            headers["X-CPATReaper-Timestamp"] = timestamp
-                            headers["X-CPATReaper-Signature"] = "sha256=" + hmac.new(
+                            headers["X-PATReaper-Timestamp"] = timestamp
+                            headers["X-PATReaper-Signature"] = "sha256=" + hmac.new(
                                 key, timestamp.encode() + b"." + body, hashlib.sha256).hexdigest()
                         else:
-                            body = canonical({"event": row["payload"], "source": "cpatreaper", "sourcetype": "_json"})
+                            body = canonical({"event": row["payload"], "source": "patreaper", "sourcetype": "_json"})
                             headers["Authorization"] = "Splunk " + key.decode()
                         response = client.post(destination.url, content=body, headers=headers)
                         if not 200 <= response.status_code < 300:

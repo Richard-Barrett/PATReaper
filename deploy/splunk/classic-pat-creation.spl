@@ -1,4 +1,4 @@
-index=<CYBER_APPROVED_INDEX> sourcetype="cpatreaper:github:audit"
+index=<CYBER_APPROVED_INDEX> sourcetype="patreaper:github:audit"
 | spath path=event.classification output=classification
 | spath path=event.event_id output=event_id
 | spath path=event.actor output=actor

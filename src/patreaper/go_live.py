@@ -4,8 +4,8 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Any
 
-from cpatreaper.config import Settings
-from cpatreaper.domain import instant, now
+from patreaper.config import Settings
+from patreaper.domain import instant, now
 
 CONDITIONS = {
     "cleanup_12h_and_failure_alert": "Two scheduled cleanup cycles and independent process-death page",
@@ -20,7 +20,7 @@ CONDITIONS = {
 
 def check_go_live(document: dict[str, Any], settings: Settings) -> list[str]:
     errors = []
-    if document.get("kind") != "cpatreaper-cyber-risk-808" or document.get("target") != settings.target():
+    if document.get("kind") != "patreaper-cyber-risk-808" or document.get("target") != settings.target():
         errors.append("cyber_risk_target_or_schema_mismatch")
     if not isinstance(document.get("requested_by"), str) or not document["requested_by"].strip():
         errors.append("cyber_risk_requester_missing")

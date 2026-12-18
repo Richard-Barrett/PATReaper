@@ -7,19 +7,19 @@ from alembic.config import Config
 from alembic.script import ScriptDirectory
 from sqlalchemy import inspect, select, text
 from sqlalchemy.engine import make_url
-from cpatreaper import schema
-from cpatreaper.domain import SafetyError
-from cpatreaper.engine import scan
-from cpatreaper.store import Store
+from patreaper import schema
+from patreaper.domain import SafetyError
+from patreaper.engine import scan
+from patreaper.store import Store
 pytestmark = pytest.mark.integration
 
 @pytest.fixture
 def postgres(lab):
-    url = os.environ.get('CPATREAPER_TEST_DATABASE_URL')
+    url = os.environ.get('PATREAPER_TEST_DATABASE_URL')
     if not url:
-        if os.environ.get('CPATREAPER_REQUIRE_POSTGRES_TESTS') == '1':
+        if os.environ.get('PATREAPER_REQUIRE_POSTGRES_TESTS') == '1':
             pytest.fail('CI requires a real PostgreSQL service; URL is missing')
-        pytest.skip('Set CPATREAPER_TEST_DATABASE_URL to a disposable PostgreSQL database')
+        pytest.skip('Set PATREAPER_TEST_DATABASE_URL to a disposable PostgreSQL database')
     parsed = make_url(url)
     if not parsed.drivername.startswith('postgresql') or not (parsed.database or '').endswith('_test'):
         pytest.fail('Destructive integration tests require a PostgreSQL database whose name ends in _test')

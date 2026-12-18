@@ -44,7 +44,7 @@ jobs:
       - run: python -m pip install 'build>=1.2,<2' && python -m build
       - name: Record source and distribution checksums
         run: |
-          git archive --format=tar.gz --prefix=CPATReaper/ HEAD > dist/source.tar.gz
+          git archive --format=tar.gz --prefix=PATReaper/ HEAD > dist/source.tar.gz
           (cd dist && sha256sum ./* > SHA256SUMS)
       - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:

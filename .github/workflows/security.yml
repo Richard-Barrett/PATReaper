@@ -21,7 +21,7 @@ jobs:
           python -m pip check
           python -m pip_audit -r requirements-postgres.txt --progress-spinner off
           python -m pip_audit -r requirements-aws.txt --progress-spinner off
-      - run: python -m bandit -r src/cpatreaper -c pyproject.toml -ll
+      - run: python -m bandit -r src/patreaper -c pyproject.toml -ll
   codeql:
     if: vars.ENABLE_CODEQL == 'true'
     runs-on: ubuntu-latest

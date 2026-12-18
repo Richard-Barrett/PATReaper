@@ -7,7 +7,7 @@ import sys
 
 import httpx
 
-from cpatreaper import audit_bridge_cli as bridge
+from patreaper import audit_bridge_cli as bridge
 
 
 def example(tmp_path):
@@ -56,7 +56,7 @@ def test_audit_bridge_sends_only_sanitized_signals_and_batch_heartbeat(tmp_path,
     summary = json.loads(capsys.readouterr().out)
     assert summary["status"] == "sent" and summary["events_sent"] == 3
     assert [x["sourcetype"] for x in seen] == [
-        "cpatreaper:github:audit", "cpatreaper:github:audit", "cpatreaper:github:audit-bridge"]
+        "patreaper:github:audit", "patreaper:github:audit", "patreaper:github:audit-bridge"]
     assert seen[-1]["event"]["kind"] == "stream_batch_observed"
     assert "SECRET-HASH-OMIT" not in json.dumps(seen)
     assert keyfile.read_text() not in json.dumps(seen)

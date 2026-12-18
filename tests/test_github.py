@@ -2,9 +2,9 @@ from datetime import timedelta
 import httpx
 import jwt
 import pytest
-from cpatreaper.config import Settings
-from cpatreaper.domain import SafetyError, now
-from cpatreaper.github import DemoProvider, GitHubProvider, provider_for
+from patreaper.config import Settings
+from patreaper.domain import SafetyError, now
+from patreaper.github import DemoProvider, GitHubProvider, provider_for
 
 def rows():
     return [{'credential_type': 'personal access token', 'credential_id': 10, 'authorized_credential_id': 900, 'login': 'alice', 'scopes': ['repo'], 'authorized_credential_expires_at': (now() + timedelta(hours=1)).isoformat(), 'token_last_eight': 'NOT_RETAINED'}]

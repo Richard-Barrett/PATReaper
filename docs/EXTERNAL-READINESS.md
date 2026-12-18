@@ -29,10 +29,10 @@ the production mutation path repeats the signed release checks.
 
 ```bash
 # After the approved runtime and config exist:
-cpatreaper-operator check --config /etc/cpatreaper/config.json
-cpatreaper-operator check --config /etc/cpatreaper/config.json --database
+patreaper-operator check --config /etc/patreaper/config.json
+patreaper-operator check --config /etc/patreaper/config.json --database
 # Require actual, currently healthy enforcement only AFTER authorized cutover:
-cpatreaper-operator check --config /etc/cpatreaper/config.json --database --require-enforcement
+patreaper-operator check --config /etc/patreaper/config.json --database --require-enforcement
 ```
 
 The checker returns code 2 for unsatisfied prerequisites and includes a non-secret
@@ -44,7 +44,7 @@ To confirm that a remote monitor can fetch real metrics, use a restricted TLS
 endpoint backed by the service:
 
 ```bash
-cpatreaper-operator probe --url https://approved-internal-monitor.example.invalid/metrics \
+patreaper-operator probe --url https://approved-internal-monitor.example.invalid/metrics \
   --ca-bundle /etc/ssl/certs/approved-ca.pem
 # AFTER actual go-live, add --expect-enforcement
 ```
@@ -91,7 +91,7 @@ records in a public repository.** Keep filled evidence in the approved system.
 
 ## Export a restricted operational observation
 
-`cpatreaper-operator evidence --config CONFIG --output PRIVATE_PATH` creates a
+`patreaper-operator evidence --config CONFIG --output PRIVATE_PATH` creates a
 new, non-secret, human-review observation with the last two complete enforcement
 run IDs/times and current status metrics. The record is deliberately marked
 **unapproved** until Cyber independently verifies underlying run logs, GitHub
