@@ -30,7 +30,7 @@ GithubActionsLoader.yaml_implicit_resolvers = {
 
 def validate() -> list[str]:
     failures: list[str] = []
-    required = {'ci.yml', 'security.yml', 'release.yml', 'enterprise-smoke.yml'}
+    required = {'ci.yml', 'security.yml', 'release.yml', 'enterprise-smoke.yml', 'trivy.yml', 'docker-security.yml', 'pre-commit.yml'}
     found = {file.name for file in WORKFLOWS.glob('*.yml')}
     if not required <= found:
         failures.append(f'Missing workflows: {sorted(required - found)}')
@@ -49,14 +49,14 @@ def validate() -> list[str]:
             failures.append(f'{filename}: {error}')
     ci = documents.get('ci.yml', {})
     jobs = ci.get('jobs', {})
-    for name in ('quality', 'tests', 'postgres', 'package', 'container', 'security'):
+    for name in ('quality', 'tests', 'postgres', 'package', 'container', 'security', 'pre-commit', 'trivy', 'docker-security'):
         if name not in jobs:
             failures.append(f'ci.yml: missing required job {name}')
     gate = jobs.get('required', {})
     prerequisites = set(gate.get('needs', []))
-    expected = {'quality', 'tests', 'postgres', 'package', 'container', 'security'}
+    expected = {'quality', 'tests', 'postgres', 'package', 'container', 'security', 'pre-commit', 'trivy', 'docker-security'}
     if prerequisites != expected:
-        failures.append(f'ci.yml: required gate must depend on all six checks: {sorted(expected - prerequisites)}')
+        failures.append(f'ci.yml: required gate must depend on all nine checks: {sorted(expected - prerequisites)}')
     if gate.get('if') != 'always()':
         failures.append('ci.yml: required aggregation must run after failures')
     if ci.get('permissions') != {'contents': 'read'}:

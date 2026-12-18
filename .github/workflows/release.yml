@@ -60,14 +60,33 @@ jobs:
         env:
           REPOSITORY: ${{ github.repository }}
         run: echo "name=ghcr.io/${REPOSITORY,,}" >> "$GITHUB_OUTPUT"
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - name: Build, scan and publish the exact same runtime image
         id: build
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}:${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          docker build --pull --no-cache -t "$IMAGE" .
+          docker save "$IMAGE" -o "$RUNNER_TEMP/release-image.tar"
+          mkdir -p "$RUNNER_TEMP/release-security"
+          scan() {
+            docker run --rm -v "$RUNNER_TEMP/release-image.tar:/image.tar:ro" \
+              -v "$RUNNER_TEMP/release-security:/reports" aquasec/trivy:0.77.0 image --input /image.tar "$@"
+          }
+          scan --scanners vuln --severity HIGH,CRITICAL --format json --output /reports/release.json
+          scan --scanners vuln --format cyclonedx --output /reports/release.cdx.json
+          python scripts/trivy_gate.py "$RUNNER_TEMP/release-security/release.json" security/trivy-exceptions.json
+          scan --scanners secret --severity HIGH,CRITICAL --exit-code 1
+          docker push "$IMAGE"
+          digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE" | grep -F "${IMAGE%:*}@" | head -n 1)
+          test -n "$digest"
+          echo "digest=${digest##*@}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
         with:
-          context: .
-          push: true
-          tags: ${{ steps.image.outputs.name }}:${{ github.ref_name }}
-          provenance: mode=max
-          sbom: true
+          name: release-security-reports
+          path: ${{ runner.temp }}/release-security/
+          retention-days: 14
       - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-name: ${{ steps.image.outputs.name }}

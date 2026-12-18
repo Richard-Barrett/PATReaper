@@ -62,3 +62,16 @@ def test_ci_preflight_detects_broken_required_gate():
     specification.loader.exec_module(module)
     assert module.validate() == []
     assert 'on' in yaml.load((ROOT / '.github/workflows/ci.yml').read_text(), Loader=module.GithubActionsLoader)
+
+
+def test_security_workflows_are_required_and_scheduled():
+    ci = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text())
+    scheduled = yaml.safe_load((ROOT / '.github/workflows/security.yml').read_text())
+    for name in ('trivy', 'docker-security', 'pre-commit'):
+        target = f'./.github/workflows/{name}.yml'
+        assert ci['jobs'][name]['uses'] == target
+        assert scheduled['jobs'][name]['uses'] == target
+        assert name in ci['jobs']['required']['needs']
+        workflow = yaml.safe_load((ROOT / target).read_text())
+        assert workflow['permissions'] == {'contents': 'read'}
+        assert 'workflow_call' in workflow[True]

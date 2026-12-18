@@ -204,9 +204,15 @@ jobs:
         run: |
           go install github.com/zricethezav/gitleaks/v8@v8.24.3
           "$(go env GOPATH)/bin/gitleaks" git --redact --exit-code 1 .
+  pre-commit:
+    uses: ./.github/workflows/pre-commit.yml
+  trivy:
+    uses: ./.github/workflows/trivy.yml
+  docker-security:
+    uses: ./.github/workflows/docker-security.yml
   required:
     if: always()
-    needs: [quality, tests, postgres, package, container, security]
+    needs: [quality, tests, postgres, package, container, security, pre-commit, trivy, docker-security]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

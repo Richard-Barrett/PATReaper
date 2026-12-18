@@ -1,0 +1,55 @@
+name: Trivy security scans
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  filesystem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Scan source, dependencies, secrets and configuration
+        run: |
+          docker run --rm -v "$PWD:/scan:ro" aquasec/trivy:0.77.0 fs \
+            --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 /scan
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Test vulnerability gate policy
+        run: python3 -m unittest discover -s tests -p test_trivy_gate.py
+      - name: Build both images without publishing
+        run: |
+          bash scripts/build-security-images.sh
+      - name: Scan both built images
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy-cache" "$RUNNER_TEMP/trivy-reports"
+          status=0
+          for image in patreaper:security patreaper-audit:security; do
+            name=${image%%:*}
+            docker save "$image" -o "$RUNNER_TEMP/image.tar" || exit 1
+            scan() {
+              docker run --rm -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
+                -v "$RUNNER_TEMP/image.tar:/image.tar:ro" \
+                -v "$RUNNER_TEMP/trivy-reports:/reports" aquasec/trivy:0.77.0 image --input /image.tar "$@"
+            }
+            scan --scanners vuln --severity HIGH,CRITICAL --format json --output "/reports/$name.json" || exit 1
+            scan --scanners vuln --severity HIGH,CRITICAL --format sarif --output "/reports/$name.sarif" || exit 1
+            scan --scanners vuln --format cyclonedx --output "/reports/$name.cdx.json" || exit 1
+            scan --scanners secret --severity HIGH,CRITICAL --exit-code 1 || status=1
+            python3 scripts/trivy_gate.py "$RUNNER_TEMP/trivy-reports/$name.json" security/trivy-exceptions.json || status=1
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && github.server_url == 'https://github.com'
+        with:
+          name: trivy-security-reports
+          path: ${{ runner.temp }}/trivy-reports/
+          retention-days: 14
