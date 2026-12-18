@@ -25,7 +25,14 @@ def main():
                 continue
             key = (result["Type"], finding["VulnerabilityID"], finding["PkgName"], finding["InstalledVersion"])
             allowed = severity == "HIGH" and not finding.get("FixedVersion") and key in approved
-            print(f"{'EXCEPTION' if allowed else 'BLOCK'} {severity}: {key}")
+            details = {
+                "target": result.get("Target"),
+                "path": finding.get("PkgPath") or finding.get("PkgIdentifier", {}).get("PURL"),
+                "fixed_version": finding.get("FixedVersion") or None,
+                "status": finding.get("Status"),
+                "url": finding.get("PrimaryURL"),
+            }
+            print(f"{'EXCEPTION' if allowed else 'BLOCK'} {severity}: {key} {json.dumps(details)}")
             blocked += not allowed
     return int(blocked > 0)
 

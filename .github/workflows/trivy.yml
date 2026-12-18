@@ -41,7 +41,7 @@ jobs:
             }
             scan --scanners vuln --severity HIGH,CRITICAL --format json --output "/reports/$name.json" || exit 1
             scan --scanners vuln --severity HIGH,CRITICAL --format sarif --output "/reports/$name.sarif" || exit 1
-            scan --format cyclonedx --output "/reports/$name.cdx.json" || exit 1
+            scan --scanners vuln --format cyclonedx --output "/reports/$name.cdx.json" || exit 1
             scan --scanners secret --severity HIGH,CRITICAL --exit-code 1 || status=1
             python3 scripts/trivy_gate.py "$RUNNER_TEMP/trivy-reports/$name.json" security/trivy-exceptions.json || status=1
           done

@@ -17,6 +17,8 @@ COPY --from=build /wheels /wheels
 RUN python -m pip install --no-cache-dir --upgrade 'pip' 'setuptools>=78.1.1,<83' \
     && python -m pip install --no-cache-dir --no-index --find-links=/wheels 'patreaper[postgres]' \
     && python -m pip check \
+    && python -m pip uninstall -y setuptools pip \
+    && python -c "import pathlib, shutil, sysconfig; shutil.rmtree(pathlib.Path(sysconfig.get_path('stdlib')) / 'ensurepip', ignore_errors=True)" \
     && rm -rf /wheels \
     && groupadd --gid 10001 patreaper \
     && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin patreaper
