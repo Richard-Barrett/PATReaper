@@ -1,4 +1,17 @@
-[![CI](https://github.com/Richard-Barrett/PATReaper/actions/workflows/ci.yml/badge.svg)](https://github.com/Richard-Barrett/PATReaper/actions/workflows/ci.yml)
+[![CI](https://github.com/Richard-Barrett/PATReaper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Richard-Barrett/PATReaper/actions/workflows/ci.yml)
+[![Overall security](https://github.com/Richard-Barrett/PATReaper/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Richard-Barrett/PATReaper/actions/workflows/security.yml)
+[![Docker security](https://github.com/Richard-Barrett/PATReaper/actions/workflows/docker-security.yml/badge.svg?branch=main)](https://github.com/Richard-Barrett/PATReaper/actions/workflows/docker-security.yml)
+[![Trivy security](https://github.com/Richard-Barrett/PATReaper/actions/workflows/trivy.yml/badge.svg?branch=main)](https://github.com/Richard-Barrett/PATReaper/actions/workflows/trivy.yml)
+[![GitHub App readiness](https://github.com/Richard-Barrett/PATReaper/actions/workflows/app-readiness.yml/badge.svg?branch=main)](https://github.com/Richard-Barrett/PATReaper/actions/workflows/app-readiness.yml)
+[![Release preflight](https://github.com/Richard-Barrett/PATReaper/actions/workflows/release-preflight.yml/badge.svg?branch=main)](https://github.com/Richard-Barrett/PATReaper/actions/workflows/release-preflight.yml)
+
+[![App installation: not verified](https://img.shields.io/badge/GitHub_App-installation_unverified-orange)](docs/GITHUB-APP-READINESS.md)
+[![Production go-live: blocked](https://img.shields.io/badge/production_go--live-not_verified-lightgrey)](docs/CYBER-RISK-808.md)
+
+> Workflow badges reflect GitHub Actions results for `main`, **not** evidence of real
+> enterprise connectivity or authorization to revoke credentials. The protected live probe and
+> a tagged release are intentionally separate. See [workflow status](docs/WORKFLOW-STATUS.md).
+
 
 # PATReaper
 
@@ -7,7 +20,7 @@
 | Get started | Operate safely | Understand scope | Plan next steps |
 | :--- | :--- | :--- | :--- |
 | [Docker testing without a PAT](docs/DOCKER-TESTING.md), [Quickstart](docs/QUICKSTART-POWERSHELL.md) | [Operations](docs/OPERATIONS.md) | [Token coverage](docs/TOKEN-TYPES.md) | [Product roadmap](docs/PRODUCT-ROADMAP.md) |
-| [Installation](docs/INSTALL.md) | [Incident runbook](docs/INCIDENT-RESPONSE.md) | [Known limitations](docs/LIMITATIONS.md) | [Security review](docs/SECURITY-REVIEW-2026-12-11.md) |
+| [GitHub App setup](docs/GITHUB-APP-READINESS.md), [Installation](docs/INSTALL.md) | [Incident runbook](docs/INCIDENT-RESPONSE.md) | [Known limitations](docs/LIMITATIONS.md) | [Security review](docs/SECURITY-REVIEW-2026-12-11.md) |
 
 > **Operational status:** Repository and hosted CI exist; neither a passing CI badge nor a signed example is evidence of production approval. Destructive enforcement is disabled by default. Some GitHub Cloud actions remove **organization access only**, not the PAT globally.
 
@@ -53,6 +66,30 @@ Start with [Cyber Risk-808 status and acceptance mapping](docs/CYBER-RISK-808.md
 ## Documentation and workflows
 
 Start with the [documentation index](docs/INDEX.md). Core guides cover [configuration](docs/CONFIGURATION.md), [PAT-type selection](docs/TOKEN-TYPES.md), [policy decisions](docs/POLICY-DECISIONS.md), [the API](docs/API-REFERENCE.md), [incident response](docs/INCIDENT-RESPONSE.md), and a [Windows PowerShell Git walkthrough](docs/QUICKSTART-POWERSHELL.md). Each guide includes a Mermaid diagram that renders on GitHub. Historical test evidence is not an acceptance decision.
+
+## GitHub App onboarding (no personal access token required)
+
+Generate the minimum required GitHub App permissions before requesting access:
+
+```bash
+patreaper app-permissions --token-types classic
+patreaper app-permissions --token-types both --enforcement
+```
+
+Once an authorized administrator registers and installs the App and delivers its **private key
+through approved secret storage**, check the configured identity locally, then perform an
+explicit read-only GitHub probe:
+
+```bash
+patreaper --config /etc/patreaper/config.json app-check
+patreaper --config /etc/patreaper/config.json app-check --live
+```
+
+The live check only sends `GET /app` and `GET /app/installations/{id}` using a JWT; it neither
+mints an installation token nor changes GitHub. **It does not prove all PATs can be discovered
+or globally revoked.** Follow [App setup](docs/GITHUB-APP-READINESS.md) and
+[operator runbooks](docs/HANDOFF-RECIPES.md). Automated CI App checks need **no secrets**;
+real enterprise proof requires explicit protected-environment configuration.
 
 ## Start with the offline laboratory
 

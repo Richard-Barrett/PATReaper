@@ -24,7 +24,8 @@ flowchart TD
 | First offline evaluation | [README](../README.md), [Windows/PowerShell quickstart](QUICKSTART-POWERSHELL.md) |
 | How credentials are classified | [Token types](TOKEN-TYPES.md), [limitations](LIMITATIONS.md) |
 | Configuration keys and target binding | [Configuration](CONFIGURATION.md) |
-| GitHub App installation / GHES setup | [Install](INSTALL.md) |
+| GitHub App registration and preflight | [GitHub App readiness](GITHUB-APP-READINESS.md), [Install](INSTALL.md) |
+| GitHub Actions badges, evidence and gated workflows | [Workflow status](WORKFLOW-STATUS.md) |
 | Components and data flow | [Architecture](ARCHITECTURE.md) |
 | Exceptions and hold/revoke decisions | [Policy decision engine](POLICY-DECISIONS.md) |
 | CLI/API operations and observability | [Operations](OPERATIONS.md), [API reference](API-REFERENCE.md) |

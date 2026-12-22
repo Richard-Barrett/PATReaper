@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from patreaper.app_readiness import check_app, permission_plan
 from patreaper.config import Settings
 from patreaper.demo import initialize
 from patreaper.domain import SafetyError, digest
@@ -31,6 +32,12 @@ def main() -> int:
     demo.add_argument("--directory", default=".local")
     for name in ("migrate", "status", "doctor", "notify", "target", "rotation-notify"):
         sub.add_parser(name)
+    app_perms = sub.add_parser("app-permissions", help="Print least-privilege GitHub App permission plan")
+    app_perms.add_argument("--token-types", choices=["classic", "fine_grained", "both"], default="classic")
+    app_perms.add_argument("--enforcement", action="store_true")
+    app_check = sub.add_parser("app-check", help="Validate GitHub App setup; optionally GET identity/installations")
+    app_check.add_argument("--live", action="store_true", help="Send read-only GitHub App JWT requests")
+    app_check.add_argument("--expect-enforcement", action="store_true")
     policy = sub.add_parser("policy-import")
     policy.add_argument("document")
     policy.add_argument("--signatures", required=True)
@@ -66,7 +73,10 @@ def main() -> int:
     provider: Provider | None = None
     try:
         result: dict[str, Any]
-        if args.command == "demo-init":
+        if args.command == "app-permissions":
+            types = ("classic", "fine_grained") if args.token_types == "both" else (args.token_types,)
+            result = permission_plan(types, args.enforcement)
+        elif args.command == "demo-init":
             result = initialize(Path(args.directory))
         elif args.command == "sign":
             signed = sign(read(args.document), args.key_id, args.private_key)
@@ -74,6 +84,10 @@ def main() -> int:
             result = {"status": "signed", "digest": signed["digest"]}
         else:
             settings = Settings.load(args.config)
+            if args.command == "app-check":
+                result = check_app(settings, live=args.live, expect_enforcement=args.expect_enforcement)
+                print(json.dumps(result, indent=2))
+                return 0 if result["ready"] else 2
             if args.command == "target":
                 print(json.dumps({"target": settings.target()}))
                 return 0
