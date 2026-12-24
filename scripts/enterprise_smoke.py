@@ -12,16 +12,30 @@ from patreaper.demo import write_private
 
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="patreaper-probe-") as directory:
-        document = json.loads(os.environ["TEST_CONFIGURATION"])
+        raw = os.environ.get("TEST_CONFIGURATION", "")
+        if not raw.strip():
+            raise SystemExit("enterprise_test_configuration_not_provisioned")
+        try:
+            document = json.loads(raw)
+        except ValueError:
+            raise SystemExit("enterprise_test_configuration_invalid_json") from None
+        if not isinstance(document, dict):
+            raise SystemExit("enterprise_test_configuration_invalid_schema")
         document["mutations_enabled"] = False
         document["destinations"] = []
         if document["mode"] == "cloud_saml":
             path = Path(directory) / "app-key"
-            write_private(path, os.environ["TEST_PRIVATE_KEY"].encode())
+            key = os.environ.get("TEST_PRIVATE_KEY", "")
+            if not key.strip():
+                raise SystemExit("enterprise_github_app_private_key_not_provisioned")
+            write_private(path, key.encode())
             document["app_key_file"] = str(path)
         elif document["mode"] == "ghes":
             path = Path(directory) / "admin-credential"
-            write_private(path, os.environ["TEST_GHES_PAT"].encode())
+            token = os.environ.get("TEST_GHES_PAT", "")
+            if not token.strip():
+                raise SystemExit("enterprise_ghes_admin_credential_not_provisioned")
+            write_private(path, token.encode())
             document["ghes_admin_token_file"] = str(path)
         else:
             raise SystemExit("Only cloud_saml or ghes is allowed for this explicit live probe")
@@ -38,6 +52,8 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         main()
+    except SystemExit:
+        raise
     except Exception as error:
         # Do not print validation inputs or provider response bodies.
         raise SystemExit(type(error).__name__) from None

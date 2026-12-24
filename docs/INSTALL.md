@@ -15,6 +15,8 @@ flowchart TD
 ```
 
 
+See the [GitHub App setup and read-only preflight](GITHUB-APP-READINESS.md) before requesting credentials.
+
 ## 1. Identify the environment before granting write authority
 
 Record the real host/product/version, account model, enterprise slug, SSO configuration and organizations in scope. "GitHub 1.0" and "GitHub 2.0" are project labels, not API capability declarations.
